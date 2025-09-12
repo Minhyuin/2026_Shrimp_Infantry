@@ -33,7 +33,7 @@ public:
     void run() final
     {
         Speed_u ref;
-
+#if !APP_USE_COMM || APP_CHASSIS_SLAVE
         ref.vx = std::fmax(chassis_->getSpeed().vx - ACC,
                            std::fmin(chassis_->msg.vx,
                                      chassis_->getSpeed().vx + ACC));
@@ -41,7 +41,15 @@ public:
         ref.vy = std::fmax(chassis_->getSpeed().vy - ACC,
                            std::fmin(chassis_->msg.vy,
                                      chassis_->getSpeed().vy + ACC));
+#else
+        ref.vx = std::fmax(chassis_->getSpeed().vx - ACC,
+                           std::fmin(chassis_->msg.vx,
+                                     chassis_->getSpeed().vx + ACC));
 
+        ref.vy = std::fmax(chassis_->getSpeed().vy - ACC,
+                           std::fmin(chassis_->msg.vy,
+                                     chassis_->getSpeed().vy + ACC));
+#endif
         ref.wz = wzAngPid_->calc(0, chassis_->deltaYaw);
         // ref.wz = 0;
         chassis_->ctrl(ref);
@@ -56,9 +64,10 @@ public:
 
     FSMState_e checkChange() final
     {
-        if (chassis_->msg.state == FSMState_e::STOP)
+        if (/*chassis_->msg.state == FSMState_e::STOP*/ !chassis_
+                    ->isGimbalReset())
             return FSMState_e::STOP;
-        else if (chassis_->msg.state == FSMState_e::RUN)
+        else if (chassis_->isGimbalReset() /*chassis_->msg.state == FSMState_e::RUN*/)
             return FSMState_e::RUN;
         else
             return FSMState_e::RUN;

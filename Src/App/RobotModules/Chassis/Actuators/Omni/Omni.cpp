@@ -36,11 +36,18 @@ Omni::Omni()
     gimbalYawSub_ = new Subscriber<GimbalYawMsg_s>(
             1, &TopicRouter::instance().gimbalYawTopic, &gimbalYawMsg_);
     // NOLINTEND
+#else
+    // NOLINTBEGIN
+    insSub_ = new Subscriber<INS_SYS::INSData_s>(
+            4, &TopicRouter::instance().insTopic, &insData_);
+    // NOLINTEND
 #endif
+
+    constexpr float XROLL_RR = (286.f / 17.f);
 
     for (uint8_t i = 1; i <= 4; i++) {
         InitConfig_s m3508Config = {
-            .pComHandle = reinterpret_cast<uint32_t *>(&HCAN1),
+            .pComHandle = reinterpret_cast<uint32_t *>(&HCAN2),
             .comType = ComType_e::CAN,
             .workMode = WorkMode_e::QUAD_CURR,
             .offsetId = i,
@@ -48,9 +55,11 @@ Omni::Omni()
             .posPID = nullptr,
             .velPID = new IncrementalPid(0.6f, 0.0035f, 0.f,
                                          DJIMOTOR::M3508::TORQ_MAX, 0.f),
-            .torqPID = nullptr
+            .torqPID = nullptr,
+            .isReverse = false,
         };
         motors_._[i - 1] = new DJIMOTOR::M3508("M3508", m3508Config);
+        // motors_._[i - 1]->overrideReductionRatio(XROLL_RR);
     }
 
     this->stateFactory_.addState(FSMState_e::RUN,
@@ -81,9 +90,14 @@ void Omni::enter()
 
 void Omni::update(void *_param)
 {
+#if !APP_USE_COMM
     if (xQueueReceive((((MsgBus_s *)_param)->chassisQueue), &msg, 0) ==
         pdTRUE) {
     };
+#else
+    msg.vx = chassisCtrlRxPacket_.data().vx;
+    msg.vy = chassisCtrlRxPacket_.data().vy;
+#endif
 
     // TODO: yaw
     loadDeltaYaw();
@@ -161,7 +175,7 @@ void Omni::loadDeltaYaw()
 
 #endif
 #ifdef APP_CHASSIS_SLAVE
-    deltaYaw = getMinorArc(chassisCtrlRxPacket_.data().gimbalYaw, 0.f);
+    deltaYaw = getMinorArc(chassisCtrlRxPacket_.data().gimbalYaw, insData_.yaw);
 #endif
     cosYaw_ = arm_cos_f32(deltaYaw);
     sinYaw_ = arm_sin_f32(deltaYaw);

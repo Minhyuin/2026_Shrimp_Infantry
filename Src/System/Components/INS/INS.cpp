@@ -75,12 +75,12 @@ void INS::task(void *_param)
             Y<-------ROBOT 
         */
         INS_SYS::IMUSensorRawData_s data = {
-            .a = { .x = instance->bmi088.getRawAccelX(),
-                   .y = instance->bmi088.getRawAccelY(),
+            .a = { .x = static_cast<int16_t>(-instance->bmi088.getRawAccelY()),
+                   .y = static_cast<int16_t>(-instance->bmi088.getRawAccelX()),
                    .z = static_cast<int16_t>(-instance->bmi088.getRawAccelZ()),
                    .transK = instance->bmi088.getAccelMappingVaule() },
-            .g = { .x = instance->bmi088.getRawGyroX(),
-                   .y = instance->bmi088.getRawGyroY(),
+            .g = { .x = static_cast<int16_t>(-instance->bmi088.getRawGyroY()),
+                   .y = static_cast<int16_t>(-instance->bmi088.getRawGyroX()),
                    .z = static_cast<int16_t>(-instance->bmi088.getRawGyroZ()),
                    .transK = instance->bmi088.getGyroMappingVaule() },
             // .m = NULL TODO:

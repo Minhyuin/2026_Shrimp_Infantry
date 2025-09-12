@@ -26,7 +26,7 @@ public:
     {
         if (chassis_->msg.state == FSMState_e::STOP)
             return FSMState_e::STOP;
-        else if (chassis_->msg.state == FSMState_e::RUN &&
+        else if (/*chassis_->msg.state == FSMState_e::RUN &&*/
                  chassis_->isGimbalReset())
             return FSMState_e::RUN;
         else

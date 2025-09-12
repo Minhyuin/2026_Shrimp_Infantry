@@ -105,6 +105,7 @@ private:
 #ifdef APP_CHASSIS_SLAVE
     ChassisCtrlRxPacket chassisCtrlRxPacket_;
     Subscriber<INS_SYS::INSData_s> *insSub_;
+    INS_SYS::INSData_s insData_ = {};
 #endif
 
     float cosYaw_ = 0.f;

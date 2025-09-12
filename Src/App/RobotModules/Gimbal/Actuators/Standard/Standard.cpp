@@ -3,6 +3,7 @@
 #include "PidBasic.hpp"
 
 #include "GM6020.hpp"
+#include "DM4310.hpp"
 
 #include "Bsp_can.hpp"
 
@@ -24,18 +25,17 @@ void ChassisCtrlTxPacket::send(uint8_t *_buf, uint16_t _len)
 
 Standard::Standard()
 {
-    InitConfig_s pitchGM6020Config = {
+    InitConfig_s pitchDM4310Config = {
         .pComHandle = reinterpret_cast<uint32_t *>(&HCAN1),
         .comType = ComType_e::CAN,
-        .workMode = WorkMode_e::QUAD_CURR,
+        .workMode = WorkMode_e::MIT_TT,
         .offsetId = 1,
         .txFreq = PITCH_MOTOR_FREQ,
         .posPID = nullptr,
         .velPID = nullptr,
-        .torqPID = nullptr,
         .isReverse = PITCH_REVERSE,
     };
-    motors_.pitch = new DJIMOTOR::GM6020("Pitch", pitchGM6020Config);
+    motors_.pitch = new DMMOTOR::DM4310("Pitch", pitchDM4310Config);
     motors_.pitch->setZeroAng(PITCH_LAUNCH_ANG);
     LOG::info("Gimbal", "Pitch zeros has set to %f",
               motors_.pitch->data().zeroAng);
@@ -44,7 +44,7 @@ Standard::Standard()
         .pComHandle = reinterpret_cast<uint32_t *>(&HCAN1),
         .comType = ComType_e::CAN,
         .workMode = WorkMode_e::QUAD_CURR,
-        .offsetId = 2,
+        .offsetId = 1,
         .txFreq = YAW_MOTOR_FREQ,
         .posPID = nullptr,
         .velPID = nullptr,
@@ -91,9 +91,9 @@ void Standard::update(void *_param)
     ChassisMsg_s cmsg{};
     if (xQueueReceive((((MsgBus_s *)_param)->chassisQueue), &cmsg, 0) ==
         pdTRUE) {
+        chassisCtrlTxPacket_.setData().vx = cmsg.vx;
+        chassisCtrlTxPacket_.setData().vy = cmsg.vy;
     };
-    chassisCtrlTxPacket_.setData().vx = cmsg.vx;
-    chassisCtrlTxPacket_.setData().vy = cmsg.vy;
     chassisCtrlTxPacket_.setData().gimbalYaw = ctrlYawAng_;
 #endif
 

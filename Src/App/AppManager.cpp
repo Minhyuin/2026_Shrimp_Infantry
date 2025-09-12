@@ -26,12 +26,16 @@ Cmd *cmd;
 //---------------------------------------------------------------------------------------------------
 
 #ifdef CHASSIS_TYPE
+#if !APP_USE_COMM || APP_CHASSIS_SLAVE
 #include CHASSIS_FILE
 CHASSIS::CHASSIS_TYPE chassis;
 #endif
+#endif
 #ifdef GIMBAL_TYPE
+#if !APP_USE_COMM || APP_GIMBAL_MASTER
 #include GIMBAL_FILE
 GIMBAL::GIMBAL_TYPE gimbal;
+#endif
 #endif
 
 //---------------------------------------------------------------------------------------------------
