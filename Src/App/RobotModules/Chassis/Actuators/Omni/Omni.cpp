@@ -56,7 +56,7 @@ Omni::Omni()
             .velPID = new IncrementalPid(0.6f, 0.0035f, 0.f,
                                          DJIMOTOR::M3508::TORQ_MAX, 0.f),
             .torqPID = nullptr,
-            .isReverse = false,
+            .isReverse = true,
         };
         motors_._[i - 1] = new DJIMOTOR::M3508("M3508", m3508Config);
         // motors_._[i - 1]->overrideReductionRatio(XROLL_RR);
