@@ -175,6 +175,7 @@ void Omni::loadDeltaYaw()
 
 #endif
 #ifdef APP_CHASSIS_SLAVE
+    insSub_->receive();
     deltaYaw = getMinorArc(chassisCtrlRxPacket_.data().gimbalYaw, insData_.yaw);
 #endif
     cosYaw_ = arm_cos_f32(deltaYaw);

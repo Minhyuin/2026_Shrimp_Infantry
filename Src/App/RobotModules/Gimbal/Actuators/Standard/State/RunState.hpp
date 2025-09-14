@@ -7,10 +7,10 @@
 #include "MotorCommonMacros.hpp"
 #include "PidBasic.hpp"
 
-static PositonalPid gRunPA(130.f, 300.f, 15.f, 1.f / 500.f, 1.f, 120.f, 0.f);
-static PositonalPid gRunPV(0.025f, 0.0f, 0.f, 1.f / 500.f, 0.f, 1.2f, 0.f);
-static PositonalPid gRunYA(150.f, 300.f, 25.f, 1.f / 500.f, 1.f, 120.f, 0.f);
-static PositonalPid gRunYV(0.025f, 0.0f, 0.f, 1.f / 500.f, 0.f, 1.2f, 0.f);
+static PositonalPid gRunPA(50.f, 300.f, 5.f, 1.f / 500.f, 1.f, 35.f, 0.f);
+static PositonalPid gRunPV(0.1f, 0.0f, 0.f, 1.f / 500.f, 0.f, 7.f, 0.f);
+static PositonalPid gRunYA(150.f, 300.f, 8.f, 1.f / 500.f, 1.f, 120.f, 0.f);
+static PositonalPid gRunYV(0.01f, 0.0f, 0.f, 1.f / 500.f, 0.f, 1.2f, 0.f);
 
 namespace GIMBAL {
 
@@ -27,8 +27,8 @@ class RunState : public FSMState<FSMState_e> {
         PID *_[4];
     };
 
-    static constexpr float IMU_PITCH_MIN_ANG = -0.5f;
-    static constexpr float IMU_PITCH_MAX_ANG = 0.3f;
+    static constexpr float IMU_PITCH_MIN_ANG = -0.6f;
+    static constexpr float IMU_PITCH_MAX_ANG = -0.2f;
 
 public:
     RunState(Standard *_gimbal)
@@ -67,17 +67,15 @@ public:
                 PINYMOTOR::getMinorArc(cmdImuYawAng_, gimbal_->ctrlYawAng());
 
         // joints' target pos
-        cmdMotorPitchAng_ = PINYMOTOR::rangeMap(
-                gimbal_->pitch()->posNorm() +
-                (Standard::PITCH_REVERSE ? -insPitchDelArc : insPitchDelArc));
-        cmdMotorYawAng_ = PINYMOTOR::rangeMap(
-                gimbal_->yaw()->posNorm() +
-                (Standard::YAW_REVERSE ? -insYawDelArc : insYawDelArc));
+        cmdMotorPitchAng_ = PINYMOTOR::rangeMap(gimbal_->pitch()->posNorm() +
+                                                insPitchDelArc);
+        cmdMotorYawAng_ =
+                PINYMOTOR::rangeMap(gimbal_->yaw()->posNorm() + insYawDelArc);
 
         // ctrl
-        // gimbal_->ctrlPitch(pids_.pitchAngPid, pids_.pitchVelPid,
-        //                    cmdMotorPitchAng_);
-        // gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid, cmdMotorYawAng_);
+        gimbal_->ctrlPitch(pids_.pitchAngPid, pids_.pitchVelPid,
+                           cmdMotorPitchAng_);
+        gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid, cmdMotorYawAng_);
     }
 
     void exit() final
