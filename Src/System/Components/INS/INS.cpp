@@ -9,6 +9,7 @@ extern SPI_HandleTypeDef IMU_SPI;
 
 using namespace INS_SYS;
 
+#if APP_CHASSIS_SLAVE
 const AccCali_s accCali = {
     // default accelerometer calibration
     .accel_T = { { 1.010860f, 0.015129f, -0.001459f },
@@ -18,16 +19,33 @@ const AccCali_s accCali = {
 };
 const GyroCali_s gyroCali = {
     // default gyroscope calibration
-    .gx_bias = -1.93095636f, .gy_bias = -5.93262482f, .gz_bias = 0.222163752f,
+    .gx_bias = 0.480060726f, .gy_bias = 0.188314915f, .gz_bias = -0.959555149f,
     .gx_tco_k = 0.f,         .gx_tco_b0 = 0.f,        .gy_tco_k = 0.f,
     .gy_tco_b0 = 0.f,        .gz_tco_k = 0.f,         .gz_tco_b0 = 0.f
 };
+#endif
+
+#if !APP_USE_COMM || APP_GIMBAL_MASTER
+const AccCali_s accCali = {
+    // default accelerometer calibration
+    .accel_T = { { 1.010860f, 0.015129f, -0.001459f },
+                 { 0.001142f, 1.009152f, 0.006399f },
+                 { -0.005477f, 0.002071f, 1.013539f } },
+    .accel_offs = { -34.944336f, -3.310059f, 107.792969f }
+};
+const GyroCali_s gyroCali = {
+    // default gyroscope calibration
+    .gx_bias = -0.814833939f, .gy_bias = -4.00613594f, .gz_bias = 0.543950081f,
+    .gx_tco_k = 0.f,          .gx_tco_b0 = 0.f,        .gy_tco_k = 0.f,
+    .gy_tco_b0 = 0.f,         .gz_tco_k = 0.f,         .gz_tco_b0 = 0.f
+};
+#endif
 
 INS::INS()
         : insPub_(new Publisher<INSData_s>(&TopicRouter::instance().insTopic,
                                            &insDat_))
 {
-    xTaskCreate(INS::task, "ins_task", 256, this, osPriorityRealtime7, nullptr);
+    xTaskCreate(INS::task, "ins_task", 512, this, osPriorityRealtime7, nullptr);
 
     LOG::info("INS", "task init success");
 }
@@ -74,6 +92,20 @@ void INS::task(void *_param)
                      | /
             Y<-------ROBOT 
         */
+#if APP_CHASSIS_SLAVE
+        INS_SYS::IMUSensorRawData_s data = {
+            .a = { .x = instance->bmi088.getRawAccelX(),
+                   .y = instance->bmi088.getRawAccelY(),
+                   .z = static_cast<int16_t>(-instance->bmi088.getRawAccelZ()),
+                   .transK = instance->bmi088.getAccelMappingVaule() },
+            .g = { .x = instance->bmi088.getRawGyroX(),
+                   .y = instance->bmi088.getRawGyroY(),
+                   .z = static_cast<int16_t>(-instance->bmi088.getRawGyroZ()),
+                   .transK = instance->bmi088.getGyroMappingVaule() },
+            // .m = NULL TODO:
+        };
+#endif
+#if !APP_USE_COMM || APP_GIMBAL_MASTER
         INS_SYS::IMUSensorRawData_s data = {
             .a = { .x = static_cast<int16_t>(-instance->bmi088.getRawAccelY()),
                    .y = static_cast<int16_t>(-instance->bmi088.getRawAccelX()),
@@ -85,6 +117,7 @@ void INS::task(void *_param)
                    .transK = instance->bmi088.getGyroMappingVaule() },
             // .m = NULL TODO:
         };
+#endif
 
         // update INS
         instance->update(&data, instance->bmi088.getTimestamp(),
