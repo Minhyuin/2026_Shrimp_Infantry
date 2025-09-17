@@ -21,9 +21,6 @@ static constexpr GyroCali_s GYRO_CALI = {
     .gy_tco_b0 = 0.f,      .gz_tco_k = 0.f,      .gz_tco_b0 = 0.f
 };
 
-static constexpr float IMU_OFFSET_X = 0;
-static constexpr float IMU_OFFSET_Y = 0;
-
 INS::INS()
         : insPub_(new Publisher<INSData_s>(&TopicRouter::instance().insTopic,
                                            &insDat_))
@@ -82,6 +79,7 @@ void INS::task(void *_param)
         // Pitch: Head up decrease(-)
         // Yaw: Clockwise decrease(-) when viewed from above
         auto &data = instance->rawDat_;
+#if APP_CHASSIS_SLAVE
         data = {
             .a = { .x = cali.getOutput().ax,
                    .y = cali.getOutput().ay,
@@ -90,6 +88,22 @@ void INS::task(void *_param)
                    .y = -cali.getOutput().gy,
                    .z = -cali.getOutput().gz },
         };
+        constexpr float IMU_OFFSET_X = (-3.58f * 0.001f);
+        constexpr float IMU_OFFSET_Y = (-126.19f * 0.001f);
+#endif
+
+#if !APP_USE_COMM || APP_GIMBAL_MASTER
+        data = {
+            .a = { .x = cali.getOutput().ay,
+                   .y = -cali.getOutput().ax,
+                   .z = -cali.getOutput().az },
+            .g = { .x = -cali.getOutput().gy,
+                   .y = cali.getOutput().gx,
+                   .z = -cali.getOutput().gz },
+        };
+        constexpr float IMU_OFFSET_X = (15.66f * 0.001f);
+        constexpr float IMU_OFFSET_Y = (3.12f * 0.001f);
+#endif
         data.a.x = data.a.x - (data.g.y * data.g.z * IMU_OFFSET_Y -
                                data.g.z * data.g.z * IMU_OFFSET_X);
         data.a.y = data.a.y - (data.g.z * data.g.x * IMU_OFFSET_X -
