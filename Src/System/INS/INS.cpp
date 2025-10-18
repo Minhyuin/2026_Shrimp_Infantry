@@ -116,7 +116,7 @@ void INS::task(void *_param)
                    .z = -cali.getOutput().az },
             .g = { .x = -cali.getOutput().gy,
                    .y = cali.getOutput().gx,
-                   .z = -cali.getOutput().gz },
+                   .z = cali.getOutput().gz },
         };
         constexpr float IMU_OFFSET_X = (15.66f * 0.001f);
         constexpr float IMU_OFFSET_Y = (3.12f * 0.001f);
