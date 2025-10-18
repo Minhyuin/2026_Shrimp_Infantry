@@ -48,7 +48,6 @@ Standard::Standard()
         .txFreq = YAW_MOTOR_FREQ,
         .posPID = nullptr,
         .velPID = nullptr,
-        .torqPID = nullptr,
         .isReverse = YAW_REVERSE,
     };
     motors_.yaw = new DJIMOTOR::GM6020("Yaw", yawGM6020Config);
