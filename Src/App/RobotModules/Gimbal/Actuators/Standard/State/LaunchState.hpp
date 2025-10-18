@@ -5,28 +5,10 @@
 #include "StmLog.hpp"
 
 #include "MotorCommonMacros.hpp"
-#include "PidBasic.hpp"
-#include "IIR.hpp"
-
-static PositionalPid gLauPA(130.f, 300.f, 5.f, 1.f / 500.f, 1.f, 35.f, 0.f);
-static PositionalPid gLauPV(0.2f, 0.0f, 0.f, 1.f / 500.f, 0.f, 7.f, 0.f);
-static PositionalPid gLauYA(80.f, 300.f, 5.f, 1.f / 500.f, 1.f, 120.f, 0.f);
-static PositionalPid gLauYV(0.01f, 0.0f, 0.f, 1.f / 500.f, 0.f, 1.2f, 0.f);
 
 namespace GIMBAL {
 
 class LaunchState : public FSMState<FSMState_e> {
-    union Pids_u {
-        struct {
-            PositionalPid *pitchAngPid;
-            PositionalPid *pitchVelPid;
-
-            PositionalPid *yawAngPid;
-            PositionalPid *yawVelPid;
-        };
-        PID *_[4];
-    };
-
     static constexpr uint16_t MAX_LAUNCH_TIME = 1000; // 3s
 
     static constexpr float PITCH_LAUNCH_ANG_DEADBAND = 0.1f;
@@ -39,10 +21,6 @@ public:
     LaunchState(Standard *_gimbal)
             : FSMState<FSMState_e>(FSMState_e::LAUNCH), gimbal_(_gimbal)
     {
-        pids_.pitchAngPid = &gLauPA;
-        pids_.pitchVelPid = &gLauPV;
-        pids_.yawAngPid = &gLauYA;
-        pids_.yawVelPid = &gLauYV;
     }
 
     void enter() final
@@ -76,20 +54,16 @@ public:
         }
 
         // ctrl (smooth)
-        gimbal_->ctrlPitch(pids_.pitchAngPid, pids_.pitchVelPid,
-                           cmdMotorPitchAng_, PITCH_LAUNCH_STEP);
-        gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid, cmdMotorYawAng_,
-                         YAW_LAUNCH_STEP);
+        // gimbal_->ctrlPitchSmooth(cmdMotorPitchAng_, PITCH_LAUNCH_STEP);
+        // gimbal_->ctrlYawSmooth(cmdMotorYawAng_, YAW_LAUNCH_STEP);
+        gimbal_->ctrlPitch(cmdMotorPitchAng_);
+        gimbal_->ctrlYaw(cmdMotorYawAng_);
     }
 
     void exit() final
     {
         finishLaunching_ = true;
         gimbal_->loadResetState(true);
-
-        for (auto &i : pids_._) {
-            i->reset();
-        }
 
         LOG::info("GimbalLaunch", "exit");
     }
@@ -106,8 +80,6 @@ public:
 
 private:
     Standard *gimbal_;
-
-    Pids_u pids_;
 
     float cmdMotorPitchAng_;
     float cmdMotorYawAng_;
