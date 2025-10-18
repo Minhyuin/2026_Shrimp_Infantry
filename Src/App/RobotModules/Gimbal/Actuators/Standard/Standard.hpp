@@ -53,12 +53,11 @@ public:
     PINYMOTOR::IMotor *pitch() const;
     PINYMOTOR::IMotor *yaw() const;
 
-    void ctrlPitchSmooth(float _pos, float _step);
-    void ctrlPitch(float _pos);
+    void ctrlPitchSmooth(PID *_angPID, PID *_velPID, float _pos,
+                             float _step);
     void ctrlPitch(PID *_angPID, PID *_velPID, float _pos);
 
-    void ctrlYawSmooth(float _pos, float _step);
-    void ctrlYaw(float _pos);
+    void ctrlYawSmooth(PID *_angPID, PID *_velPID, float _pos, float _step);
     void ctrlYaw(PID *_angPID, PID *_velPID, float _pos);
 
     void stop();
@@ -81,12 +80,6 @@ private:
     Motors_u motors_;
 
     ChassisCtrlTxPacket chassisCtrlTxPacket_;
-
-    PositionalPid pitchAngPID_{ 0.f, 0.f, 0.f, 0.001f, 0.f, 0.f, 0.f };
-    PositionalPid pitchVelPID_{ 0.f, 0.f, 0.f, 0.001f, 0.f, 0.f, 0.f };
-
-    PositionalPid yawAngPID_{ 0.f, 0.f, 0.f, 0.001f, 0.f, 0.f, 0.f };
-    PositionalPid yawVelPID_{ 0.f, 0.f, 0.f, 0.001f, 0.f, 0.f, 0.f };
 
     FILTER::LPF outFilrPitch_{ PITCH_MOTOR_FREQ, 1000.f };
     FILTER::LPF outFilrYaw_{ YAW_MOTOR_FREQ, 1000.f };

@@ -65,12 +65,6 @@ void Standard::stop()
     outFilrYaw_.reset();
     outFilrPitch_.reset();
 
-    pitchAngPID_.reset();
-    pitchVelPID_.reset();
-
-    yawAngPID_.reset();
-    yawVelPID_.reset();
-
     for (auto &i : motors_._) {
         i->cmd(PINYMOTOR::MotorCmdType_e::OFF);
     }
@@ -140,16 +134,12 @@ void Standard::updateBaseYaw()
 PINYMOTOR::IMotor *Standard::pitch() const { return motors_.pitch; }
 PINYMOTOR::IMotor *Standard::yaw() const { return motors_.yaw; }
 
-void Standard::ctrlPitchSmooth(float _pos, float _step)
+void Standard::ctrlPitchSmooth(PID *_angPID, PID *_velPID, float _pos,
+                               float _step)
 {
     float delta = getMinorArc(_pos, motors_.pitch->posNorm());
     delta = clamp(delta, -_step, _step);
-    ctrlPitch(motors_.pitch->posNorm() + delta);
-}
-
-void Standard::ctrlPitch(float _pos)
-{
-    ctrlPitch(&pitchAngPID_, &pitchVelPID_, _pos);
+    ctrlPitch(_angPID, _velPID, motors_.pitch->posNorm() + delta);
 }
 
 void Standard::ctrlPitch(PID *_angPID, PID *_velPID, float _pos)
@@ -160,14 +150,13 @@ void Standard::ctrlPitch(PID *_angPID, PID *_velPID, float _pos)
     motors_.pitch->cmdTorq(outFilrPitch_.process(torq));
 }
 
-void Standard::ctrlYawSmooth(float _pos, float _step)
+void Standard::ctrlYawSmooth(PID *_angPID, PID *_velPID, float _pos,
+                             float _step)
 {
     float delta = getMinorArc(_pos, motors_.yaw->posNorm());
     delta = clamp(delta, -_step, _step);
-    ctrlYaw(motors_.yaw->posNorm() + delta);
+    ctrlYaw(_angPID, _velPID, motors_.yaw->posNorm() + delta);
 }
-
-void Standard::ctrlYaw(float _pos) { ctrlYaw(&yawAngPID_, &yawVelPID_, _pos); }
 
 void Standard::ctrlYaw(PID *_angPID, PID *_velPID, float _pos)
 {

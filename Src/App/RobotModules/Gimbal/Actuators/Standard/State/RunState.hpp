@@ -5,19 +5,40 @@
 #include "StmLog.hpp"
 
 #include "MotorCommonMacros.hpp"
+#include "PidBasic.hpp"
+
+static volatile float yawGimbalExpOffset = 0.f;
+
+static PositionalPid runPitchAngPID(50.f, 50.f, 0.001f, 0.001f, 1.f, 10.f, 0.f);
+static PositionalPid runPitchVelPID(0.7f, 0.f, 0.f, 0.001f, 0.f, 7.f, 0.f);
+static PositionalPid runYawAngPID(25.f, 30.f, 0.f, 0.001f, 0.1f, 10.f, 0.f);
+static PositionalPid runYawVelPID(0.3f, 0.f, 0.f, 0.001f, 0.f, 1.2f, 0.f);
 
 namespace GIMBAL {
 
-
 class RunState : public FSMState<FSMState_e> {
+    union Pids_u {
+        struct {
+            PositionalPid *pitchAngPid;
+            PositionalPid *pitchVelPid;
 
-    static constexpr float IMU_PITCH_MIN_ANG = -0.27f;
-    static constexpr float IMU_PITCH_MAX_ANG = 0.25f;
+            PositionalPid *yawAngPid;
+            PositionalPid *yawVelPid;
+        };
+        PID *_[4];
+    };
+
+    static constexpr float IMU_PITCH_MIN_ANG = -0.26f;
+    static constexpr float IMU_PITCH_MAX_ANG = 0.21f;
 
 public:
     RunState(Standard *_gimbal)
             : FSMState<FSMState_e>(FSMState_e::RUN), gimbal_(_gimbal)
     {
+        pids_.pitchAngPid = &runPitchAngPID;
+        pids_.pitchVelPid = &runPitchVelPID;
+        pids_.yawAngPid = &runYawAngPID;
+        pids_.yawVelPid = &runYawVelPID;
     }
 
     void enter() final
@@ -35,7 +56,8 @@ public:
         cmdImuPitchAng_ = PINYMOTOR::clampArc(
                 cmdImuPitchAng_ + (gimbal_->msg.wPitch * 0.001f),
                 IMU_PITCH_MIN_ANG, IMU_PITCH_MAX_ANG);
-        cmdImuYawAng_ += gimbal_->msg.wYaw * 0.001f;
+        cmdImuYawAngTemp_ += gimbal_->msg.wYaw * 0.001f;
+        cmdImuYawAng_ = cmdImuYawAngTemp_ + yawGimbalExpOffset;
         cmdImuYawAng_ = cmdImuYawAng_ > PI ? cmdImuYawAng_ - (2 * PI) :
                                              (cmdImuYawAng_ < -PI ?
                                                       cmdImuYawAng_ + (2 * PI) :
@@ -53,12 +75,16 @@ public:
                 PINYMOTOR::rangeMap(gimbal_->yaw()->posNorm() + insYawDelArc);
 
         // ctrl
-        gimbal_->ctrlPitch(cmdMotorPitchAng_);
-        gimbal_->ctrlYaw(cmdMotorYawAng_);
+        gimbal_->ctrlPitch(pids_.pitchAngPid, pids_.pitchVelPid,
+                           cmdMotorPitchAng_);
+        gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid, cmdMotorYawAng_);
     }
 
     void exit() final
     {
+        for (auto &i : pids_._) {
+            i->reset();
+        }
         LOG::info("GimbalRun", "exit");
     }
 
@@ -75,8 +101,11 @@ public:
 private:
     Standard *gimbal_;
 
+    Pids_u pids_;
+
     float cmdImuPitchAng_;
     float cmdImuYawAng_;
+    float cmdImuYawAngTemp_;
 
     float cmdMotorPitchAng_;
     float cmdMotorYawAng_;
