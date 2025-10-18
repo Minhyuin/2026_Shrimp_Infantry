@@ -6,6 +6,7 @@ using namespace INS_SYS;
 
 // static INSData_s ansINS;
 
+#if APP_CHASSIS_SLAVE
 // default accelerometer calibration
 static constexpr AccCaliParams_s ACC_CALI = {
 
@@ -28,8 +29,35 @@ static constexpr GyroCaliParams_s GYRO_CALI = {
     .gzTcoB0 = 0.f
 };
 
-static constexpr float IMU_OFFSET_X = 0;
-static constexpr float IMU_OFFSET_Y = 0;
+constexpr float IMU_OFFSET_X = (-3.58f * 0.001f);
+constexpr float IMU_OFFSET_Y = (-126.19f * 0.001f);
+#endif
+#if !APP_USE_COMM || APP_GIMBAL_MASTER
+// default accelerometer calibration
+static constexpr AccCaliParams_s ACC_CALI = {
+
+    .accelT = { { 1.00378931f, -0.00643978501f, 0.00929921027f },
+                { 0.0178677756f, 1.00453115f, -0.000616421574f },
+                { -0.0180354994f, -0.0277505852f, 1.00323439f } },
+    .accelOffs = { 0.0724740028f, -0.0040230751f, -0.0407223701f }
+};
+// default gyroscope calibration
+static constexpr GyroCaliParams_s GYRO_CALI = {
+
+    .gxBias = -0.898322f,
+    .gyBias = -4.99465f,
+    .gzBias = -0.234681f,
+    .gxTcoK = 0.f,
+    .gxTcoB0 = 0.f,
+    .gyTcoK = 0.f,
+    .gyTcoB0 = 0.f,
+    .gzTcoK = 0.f,
+    .gzTcoB0 = 0.f
+};
+
+constexpr float IMU_OFFSET_X = (15.66f * 0.001f);
+constexpr float IMU_OFFSET_Y = (3.12f * 0.001f);
+#endif
 
 INS::INS(SPI_HandleTypeDef *_spi)
         : insPub_(new Publisher<INSData_s>(&TopicRouter::instance().insTopic,
@@ -105,8 +133,6 @@ void INS::task(void *_param)
                    .y = -cali.getOutput().gy,
                    .z = cali.getOutput().gz },
         };
-        constexpr float IMU_OFFSET_X = (-3.58f * 0.001f);
-        constexpr float IMU_OFFSET_Y = (-126.19f * 0.001f);
 #endif
 
 #if !APP_USE_COMM || APP_GIMBAL_MASTER
@@ -118,8 +144,6 @@ void INS::task(void *_param)
                    .y = cali.getOutput().gx,
                    .z = cali.getOutput().gz },
         };
-        constexpr float IMU_OFFSET_X = (15.66f * 0.001f);
-        constexpr float IMU_OFFSET_Y = (3.12f * 0.001f);
 #endif
         data.a.x = data.a.x - (data.g.y * data.g.z * IMU_OFFSET_Y -
                                data.g.z * data.g.z * IMU_OFFSET_X);
