@@ -7,6 +7,7 @@
 #include "MotorCommonMacros.hpp"
 #include "PidBasic.hpp"
 
+static volatile float pitchGimbalExpOffset = 0.f;
 static volatile float yawGimbalExpOffset = 0.f;
 
 static PositionalPid runPitchAngPID(50.f, 50.f, 0.001f, 0.001f, 1.f, 10.f, 0.f);
@@ -31,6 +32,9 @@ class RunState : public FSMState<FSMState_e> {
     static constexpr float IMU_PITCH_MIN_ANG = -0.26f;
     static constexpr float IMU_PITCH_MAX_ANG = 0.21f;
 
+    static constexpr float IMU_YAW_MIN_ANG = -PI / 3.f;
+    static constexpr float IMU_YAW_MAX_ANG = PI / 3.f;
+
 public:
     RunState(Standard *_gimbal)
             : FSMState<FSMState_e>(FSMState_e::RUN), gimbal_(_gimbal)
@@ -53,20 +57,31 @@ public:
 
     void run() final
     {
+        // update yaw range
+        float rangeCenter = PINYMOTOR::getMinorArc(gimbal_->ctrlYawAng(),
+                                                   gimbal_->yaw()->posNorm());
+        imuYawMinAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_MIN_ANG);
+        imuYawMaxAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_MAX_ANG);
+
+        // update ctrl ang
         cmdImuPitchAng_ = PINYMOTOR::clampArc(
                 cmdImuPitchAng_ + (gimbal_->msg.wPitch * 0.001f),
                 IMU_PITCH_MIN_ANG, IMU_PITCH_MAX_ANG);
-        cmdImuYawAng_ += gimbal_->msg.wYaw * 0.001f;
-        cmdImuYawAngWithOffset_ = cmdImuYawAng_ + yawGimbalExpOffset;
-        cmdImuYawAngWithOffset_ =
-                cmdImuYawAngWithOffset_ > PI ?
-                        cmdImuYawAngWithOffset_ - (2 * PI) :
-                        (cmdImuYawAngWithOffset_ < -PI ?
-                                 cmdImuYawAngWithOffset_ + (2 * PI) :
-                                 cmdImuYawAngWithOffset_);
+        cmdImuPitchAngWithOffset_ = cmdImuPitchAng_ + pitchGimbalExpOffset;
+        cmdImuPitchAngWithOffset_ =
+                PINYMOTOR::clampArc(cmdImuPitchAngWithOffset_,
+                                    IMU_PITCH_MIN_ANG, IMU_PITCH_MAX_ANG);
 
-        float insPitchDelArc =
-                PINYMOTOR::getMinorArc(cmdImuPitchAng_, gimbal_->ins().pitch);
+        cmdImuYawAng_ = PINYMOTOR::clampArc(
+                cmdImuYawAng_ + (gimbal_->msg.wYaw * 0.001f), imuYawMinAng_,
+                imuYawMaxAng_);
+        cmdImuYawAngWithOffset_ = cmdImuYawAng_ + yawGimbalExpOffset;
+        cmdImuYawAngWithOffset_ = PINYMOTOR::clampArc(
+                cmdImuYawAngWithOffset_, imuYawMinAng_, imuYawMaxAng_);
+
+        // calc ang with motor
+        float insPitchDelArc = PINYMOTOR::getMinorArc(cmdImuPitchAngWithOffset_,
+                                                      gimbal_->ins().pitch);
         float insYawDelArc = PINYMOTOR::getMinorArc(cmdImuYawAngWithOffset_,
                                                     gimbal_->ctrlYawAng());
 
@@ -105,7 +120,12 @@ private:
 
     Pids_u pids_;
 
+    float imuYawMinAng_ = IMU_YAW_MIN_ANG;
+    float imuYawMaxAng_ = IMU_YAW_MAX_ANG;
+
     float cmdImuPitchAng_;
+    float cmdImuPitchAngWithOffset_;
+
     float cmdImuYawAng_;
     float cmdImuYawAngWithOffset_;
 
