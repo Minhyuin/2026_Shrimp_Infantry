@@ -18,9 +18,9 @@ static constexpr AccCaliParams_s ACC_CALI = {
 // default gyroscope calibration
 static constexpr GyroCaliParams_s GYRO_CALI = {
 
-    .gxBias = -0.898322f,
-    .gyBias = -4.99465f,
-    .gzBias = -0.234681f,
+    .gxBias = 0.639822712f,
+    .gyBias = 0.38910797f,
+    .gzBias = 1.16030968f,
     .gxTcoK = 0.f,
     .gxTcoB0 = 0.f,
     .gyTcoK = 0.f,
@@ -44,9 +44,9 @@ static constexpr AccCaliParams_s ACC_CALI = {
 // default gyroscope calibration
 static constexpr GyroCaliParams_s GYRO_CALI = {
 
-    .gxBias = -0.898322f,
-    .gyBias = -4.99465f,
-    .gzBias = -0.234681f,
+    .gxBias = 3.7863028f,
+    .gyBias = 1.06774819f,
+    .gzBias = -0.466912359f,
     .gxTcoK = 0.f,
     .gxTcoB0 = 0.f,
     .gyTcoK = 0.f,
