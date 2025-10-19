@@ -3,22 +3,20 @@
 #include "FSMState.hpp"
 #include "StmLog.hpp"
 
-#include "MotorCommonMacros.hpp"
-
 #include "PidBasic.hpp"
 
-static PositionalPid gWzAP{ 0.6f,   0.3f, 0.01f,
+static PositionalPid gWzAP{ 7.f,    0.3f, 0.01f,
                             0.001f, 0.2f, CHASSIS::Omni::MAX_WZ_SPEED,
                             0.f };
 
 namespace CHASSIS {
 
-class RunState : public FSMState<FSMState_e> {
+class IdleState : public FSMState<FSMState_e> {
     static constexpr float ACC = 0.5f;
 
 public:
-    RunState(Omni *_chassis)
-            : FSMState<FSMState_e>(FSMState_e::RUN)
+    IdleState(Omni *_chassis)
+            : FSMState<FSMState_e>(FSMState_e::IDLE)
             , chassis_(_chassis)
             , wzAngPid_(&gWzAP)
     {
@@ -68,9 +66,9 @@ public:
                     ->isGimbalReset())
             return FSMState_e::STOP;
         else if (chassis_->isGimbalReset() /*chassis_->msg.state == FSMState_e::RUN*/)
-            return FSMState_e::RUN;
+            return FSMState_e::IDLE;
         else
-            return FSMState_e::RUN;
+            return FSMState_e::IDLE;
     }
 
 private:

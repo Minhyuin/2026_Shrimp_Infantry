@@ -58,7 +58,7 @@ public:
 
     static constexpr float MAX_VX_SPEED = 2.f;
     static constexpr float MAX_VY_SPEED = 2.f;
-    static constexpr float MAX_WZ_SPEED = 3.f;
+    static constexpr float MAX_WZ_SPEED = 10.f;
 
     Omni();
 
