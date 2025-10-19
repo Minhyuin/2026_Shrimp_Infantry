@@ -33,7 +33,7 @@ union States_u {
 };
 
 class ChassisCtrlTxPacket : public COMM::TxPacket<COMM::SamplePacketType> {
-    void send(uint8_t *_buf, uint16_t _len) final;
+    void transmit(uint8_t *_buf, uint16_t _len) final;
 };
 
 class Standard : public Gimbal {
@@ -53,8 +53,7 @@ public:
     PINYMOTOR::IMotor *pitch() const;
     PINYMOTOR::IMotor *yaw() const;
 
-    void ctrlPitchSmooth(PID *_angPID, PID *_velPID, float _pos,
-                             float _step);
+    void ctrlPitchSmooth(PID *_angPID, PID *_velPID, float _pos, float _step);
     void ctrlPitch(PID *_angPID, PID *_velPID, float _pos);
 
     void ctrlYawSmooth(PID *_angPID, PID *_velPID, float _pos, float _step);
@@ -65,8 +64,10 @@ public:
     void update(void *_param);
 
     float ctrlYawAng() const { return ctrlYawAng_; }
-
     float baseYawAng() const { return baseYawAng_; }
+
+    void updateCtrlYawZero();
+    bool isConfirmYawZero = false;
 
     void loadResetState(bool _state);
 
@@ -86,7 +87,6 @@ private:
 
     float ctrlYawAng_ = 0.f;       // be-ctrled-Joint's ang in earth
     float constDeltaYawArc_ = 0.f; // be-ctrled-Joint to base mapping arc
-    bool isConfirmYawZero_ = false;
 
     float baseYawAng_ = 0.f; // J0's ang in earth
 };

@@ -14,7 +14,7 @@
 using namespace GIMBAL;
 using namespace PINYMOTOR;
 
-void ChassisCtrlTxPacket::send(uint8_t *_buf, uint16_t _len)
+void ChassisCtrlTxPacket::transmit(uint8_t *_buf, uint16_t _len)
 {
     Can::instance().transmitData(&HCAN1, uid(), _buf, _len);
 }
@@ -107,19 +107,19 @@ void Standard::update(void *_param)
 
 void Standard::updateCtrlYaw()
 {
-    if (this->isConfirmYawZero_) {
-        this->ctrlYawAng_ =
-                getMinorArc(this->insData_.yaw, this->constDeltaYawArc_);
+    this->ctrlYawAng_ =
+            getMinorArc(this->insData_.yaw, this->constDeltaYawArc_);
+}
+
+void Standard::updateCtrlYawZero()
+{
+    if (motors_.yaw->globalState == GlobalState_e::ONLINE) {
+        this->constDeltaYawArc_ =
+                YAW_REVERSE ? getMinorArc(0.f, motors_.yaw->posNorm()) :
+                              getMinorArc(motors_.yaw->posNorm(), 0.f);
+        this->isConfirmYawZero = true;
     } else {
-        // confirm zero
-        if (motors_.yaw->globalState == GlobalState_e::ONLINE) {
-            this->constDeltaYawArc_ =
-                    YAW_REVERSE ? getMinorArc(0.f, motors_.yaw->posNorm()) :
-                                  getMinorArc(motors_.yaw->posNorm(), 0.f);
-            this->isConfirmYawZero_ = true;
-        } else {
-            this->isConfirmYawZero_ = false;
-        }
+        this->isConfirmYawZero = false;
     }
 }
 
