@@ -56,17 +56,19 @@ public:
         cmdImuPitchAng_ = PINYMOTOR::clampArc(
                 cmdImuPitchAng_ + (gimbal_->msg.wPitch * 0.001f),
                 IMU_PITCH_MIN_ANG, IMU_PITCH_MAX_ANG);
-        cmdImuYawAngTemp_ += gimbal_->msg.wYaw * 0.001f;
-        cmdImuYawAng_ = cmdImuYawAngTemp_ + yawGimbalExpOffset;
-        cmdImuYawAng_ = cmdImuYawAng_ > PI ? cmdImuYawAng_ - (2 * PI) :
-                                             (cmdImuYawAng_ < -PI ?
-                                                      cmdImuYawAng_ + (2 * PI) :
-                                                      cmdImuYawAng_);
+        cmdImuYawAng_ += gimbal_->msg.wYaw * 0.001f;
+        cmdImuYawAngWithOffset_ = cmdImuYawAng_ + yawGimbalExpOffset;
+        cmdImuYawAngWithOffset_ =
+                cmdImuYawAngWithOffset_ > PI ?
+                        cmdImuYawAngWithOffset_ - (2 * PI) :
+                        (cmdImuYawAngWithOffset_ < -PI ?
+                                 cmdImuYawAngWithOffset_ + (2 * PI) :
+                                 cmdImuYawAngWithOffset_);
 
         float insPitchDelArc =
                 PINYMOTOR::getMinorArc(cmdImuPitchAng_, gimbal_->ins().pitch);
-        float insYawDelArc =
-                PINYMOTOR::getMinorArc(cmdImuYawAng_, gimbal_->ctrlYawAng());
+        float insYawDelArc = PINYMOTOR::getMinorArc(cmdImuYawAngWithOffset_,
+                                                    gimbal_->ctrlYawAng());
 
         // joints' target pos
         cmdMotorPitchAng_ = PINYMOTOR::rangeMap(gimbal_->pitch()->posNorm() +
@@ -105,7 +107,7 @@ private:
 
     float cmdImuPitchAng_;
     float cmdImuYawAng_;
-    float cmdImuYawAngTemp_;
+    float cmdImuYawAngWithOffset_;
 
     float cmdMotorPitchAng_;
     float cmdMotorYawAng_;

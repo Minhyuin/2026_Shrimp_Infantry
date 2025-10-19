@@ -7,13 +7,13 @@
 #include "MotorCommonMacros.hpp"
 #include "PidBasic.hpp"
 
-static volatile float launchPitchStep = 0.2f;
+static volatile float launchPitchStep = 0.6f;
 static volatile float launchYawStep = 0.5f;
 
 static PositionalPid launchPitchAngPID(30.f, 100.f, 0.f, 0.001f, 3.f, 10.f,
                                        0.f);
 static PositionalPid launchPitchVelPID(0.7f, 0.f, 0.f, 0.001f, 0.f, 7.f, 0.f);
-static PositionalPid launchYawAngPID(15.f, 30.f, 0.f, 0.001f, 0.1f, 4.f, 0.f);
+static PositionalPid launchYawAngPID(8.f, 30.f, 0.f, 0.001f, 0.1f, 4.f, 0.f);
 static PositionalPid launchYawVelPID(0.1f, 0.f, 0.0001f, 0.001f, 0.f, 1.2f,
                                      0.f);
 

@@ -43,22 +43,21 @@ Omni::Omni()
     // NOLINTEND
 #endif
 
-    constexpr float XROLL_RR = (286.f / 17.f);
-
     for (uint8_t i = 1; i <= 4; i++) {
         InitConfig_s m3508Config = {
             .pComHandle = reinterpret_cast<uint32_t *>(&HCAN2),
             .comType = ComType_e::CAN,
             .workMode = WorkMode_e::QUAD_CURR,
             .offsetId = i,
-            .txFreq = 100.0f,
+            .txFreq = 500.0f,
             .posPID = nullptr,
             .velPID = new IncrementalPid(0.6f, 0.0035f, 0.f,
                                          DJIMOTOR::M3508::TORQ_MAX, 0.f),
             .isReverse = true,
         };
         motors_._[i - 1] = new DJIMOTOR::M3508("M3508", m3508Config);
-        // motors_._[i - 1]->overrideReductionRatio(XROLL_RR);
+        motors_._[i - 1]->overrideReductionRatio(
+                DJIMOTOR::M3508::XROLL_GEARBOX_RR);
     }
 
     this->stateFactory_.addState(FSMState_e::RUN,
