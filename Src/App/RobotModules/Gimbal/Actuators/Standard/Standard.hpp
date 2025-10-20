@@ -32,7 +32,7 @@ union States_u {
     float _[2];
 };
 
-class ChassisCtrlTxPacket : public COMM::TxPacket<COMM::SamplePacketType> {
+class ChassisCtrlTxPacket : public COMM::TxPacket<COMM::ChassisCtrlPacketType> {
     void transmit(uint8_t *_buf, uint16_t _len) final;
 };
 
@@ -66,8 +66,7 @@ public:
     float ctrlYawAng() const { return ctrlYawAng_; }
     float baseYawAng() const { return baseYawAng_; }
 
-    void updateCtrlYawZero();
-    bool isConfirmYawZero = false;
+    bool updateCtrlYawZero();
 
     void loadResetState(bool _state);
 

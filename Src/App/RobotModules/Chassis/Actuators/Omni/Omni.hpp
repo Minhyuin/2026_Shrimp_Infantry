@@ -42,7 +42,8 @@ union Motors_u {
     PINYMOTOR::IMotor *_[4];
 };
 
-class ChassisCtrlRxPacket : public COMM::RxPacket<COMM::SamplePacketType, 1> {
+class ChassisCtrlRxPacket
+        : public COMM::RxPacket<COMM::ChassisCtrlPacketType, 1> {
 public:
     // TODO: slightly cumbersome like this or CRTP
     ChassisCtrlRxPacket() { registerCallback(); }

@@ -14,6 +14,7 @@ namespace CHASSIS {
 class ChassisResetNoticeTxPacket
         : public COMM::TxPacket<COMM::SyncNoticePacket> {
     friend class StopState; // only StopState can call this
+    ChassisResetNoticeTxPacket() : TxPacket(500.f) {}
     void transmit(uint8_t *_buf, uint16_t _len) final
     {
         Can::instance().transmitData(&HCAN1, uid(), _buf, _len);
@@ -58,7 +59,7 @@ public:
     {
         if (chassis_->msg.state == FSMState_e::STOP)
             return FSMState_e::STOP;
-        else if (/*chassis_->msg.state == FSMState_e::RUN &&*/
+        else if (chassis_->msg.state == FSMState_e::IDLE &&
                  chassis_->isGimbalReset())
             return FSMState_e::IDLE;
         else

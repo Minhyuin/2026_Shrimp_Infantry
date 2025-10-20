@@ -95,6 +95,19 @@ void RcMsgHandler::masterHandle()
         cmsg_.state = CHASSIS::FSMState_e::IDLE;
         cmsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
         cmsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
+    } else if (rcMsg_.rSwitch == RC_SW_UP) {
+        // gimbal
+        gmsg_.state = GIMBAL::FSMState_e::RUN;
+        gmsg_.wPitch = -s_curve(ROCKER_PITCH_GAIN, rcMsg_.ly);
+        gmsg_.wYaw = -s_curve(ROCKER_YAW_GAIN, rcMsg_.lx);
+        // chassis
+        if (rcMsg_.lSwitch == RC_SW_DOWN) {
+            cmsg_.state = CHASSIS::FSMState_e::TANK;
+        } else {
+            cmsg_.state = CHASSIS::FSMState_e::SPIN;
+        }
+        cmsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
+        cmsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
     } else {
         return;
     }

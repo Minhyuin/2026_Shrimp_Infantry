@@ -89,17 +89,11 @@ void Standard::update(void *_param)
     ChassisMsg_s cmsg{};
     if (xQueueReceive((((MsgBus_s *)_param)->chassisQueue), &cmsg, 0) ==
         pdTRUE) {
+        chassisCtrlTxPacket_.setData().state = static_cast<uint8_t>(cmsg.state);
         chassisCtrlTxPacket_.setData().vx = cmsg.vx;
         chassisCtrlTxPacket_.setData().vy = cmsg.vy;
     };
     chassisCtrlTxPacket_.setData().gimbalYaw = ctrlYawAng_;
-#endif
-
-#if !APP_USE_COMM
-    updateBaseYaw();
-    gimbalYawMsg_.followYaw = ctrlYawAng_;
-    gimbalYawMsg_.chassisYaw = baseYawAng_;
-    gimbalYawPub_->publish();
 #endif
 
     this->stateFactory_.update();
@@ -111,15 +105,14 @@ void Standard::updateCtrlYaw()
             getMinorArc(this->insData_.yaw, this->constDeltaYawArc_);
 }
 
-void Standard::updateCtrlYawZero()
+bool Standard::updateCtrlYawZero()
 {
     if (motors_.yaw->globalState == GlobalState_e::ONLINE) {
         this->constDeltaYawArc_ =
-                YAW_REVERSE ? getMinorArc(0.f, motors_.yaw->posNorm()) :
-                              getMinorArc(motors_.yaw->posNorm(), 0.f);
-        this->isConfirmYawZero = true;
+                getMinorArc(this->insData_.yaw, motors_.yaw->posNorm());
+        return true;
     } else {
-        this->isConfirmYawZero = false;
+        return false;
     }
 }
 

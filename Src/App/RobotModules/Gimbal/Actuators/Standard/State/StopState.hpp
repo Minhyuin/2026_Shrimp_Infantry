@@ -53,8 +53,7 @@ public:
     void run() final
     {
         if (chassisResetNoticeRxPacket_.receive()) {
-            gimbal_->updateCtrlYawZero();
-            if (gimbal_->isConfirmYawZero) {
+            if (gimbal_->updateCtrlYawZero()) {
                 chassisResetACKTxPcket_.send();
             }
         }

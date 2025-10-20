@@ -9,6 +9,8 @@
 
 #include "./State/StopState.hpp"
 #include "./State/IdleState.hpp"
+#include "./State/TankState.hpp"
+#include "./State/SpinState.hpp"
 
 extern canHandle HCAN1;
 extern canHandle HCAN2;
@@ -59,6 +61,10 @@ Omni::Omni()
                 DJIMOTOR::M3508::XROLL_GEARBOX_RR);
     }
 
+    this->stateFactory_.addState(FSMState_e::SPIN,
+                                 std::make_unique<SpinState>(this));
+    this->stateFactory_.addState(FSMState_e::TANK,
+                                 std::make_unique<TankState>(this));
     this->stateFactory_.addState(FSMState_e::IDLE,
                                  std::make_unique<IdleState>(this));
     this->stateFactory_.addState(FSMState_e::STOP,
@@ -92,6 +98,7 @@ void Omni::update(void *_param)
         pdTRUE) {
     };
 #else
+    msg.state = static_cast<FSMState_e>(chassisCtrlRxPacket_.data().state);
     msg.vx = chassisCtrlRxPacket_.data().vx;
     msg.vy = chassisCtrlRxPacket_.data().vy;
 #endif
