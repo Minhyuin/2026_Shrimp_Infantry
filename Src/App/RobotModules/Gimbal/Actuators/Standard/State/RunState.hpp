@@ -48,7 +48,7 @@ public:
     void enter() final
     {
         cmdImuPitchAng_ = gimbal_->ins().pitch;
-        cmdImuYawAng_ = gimbal_->ctrlYawAng();
+        cmdImuYawAng_ = gimbal_->ins().yaw;
 
         gimbal_->enter();
 
@@ -58,7 +58,7 @@ public:
     void run() final
     {
         // update yaw range
-        float rangeCenter = PINYMOTOR::getMinorArc(gimbal_->ctrlYawAng(),
+        float rangeCenter = PINYMOTOR::getMinorArc(gimbal_->ins().yaw,
                                                    gimbal_->yaw()->posNorm());
         imuYawMinAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_START_ANG);
         imuYawMaxAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_END_ANG);
@@ -84,7 +84,7 @@ public:
         float insPitchDelArc = PINYMOTOR::getMinorArc(cmdImuPitchAngWithOffset_,
                                                       gimbal_->ins().pitch);
         float insYawDelArc = PINYMOTOR::getMinorArc(cmdImuYawAngWithOffset_,
-                                                    gimbal_->ctrlYawAng());
+                                                    gimbal_->ins().yaw);
 
         // joints' target pos
         cmdMotorPitchAng_ = PINYMOTOR::rangeMap(gimbal_->pitch()->posNorm() +

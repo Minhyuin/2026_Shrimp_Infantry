@@ -5,9 +5,9 @@
 
 #include "PidBasic.hpp"
 
-static PositionalPid gWzAP{ 7.f,    0.3f, 0.01f,
+static PositionalPid gWzAP{ 10.f,   0.3f, 0.00f,
                             0.001f, 0.2f, CHASSIS::Omni::MAX_WZ_SPEED,
-                            0.f };
+                            0.03f };
 
 namespace CHASSIS {
 

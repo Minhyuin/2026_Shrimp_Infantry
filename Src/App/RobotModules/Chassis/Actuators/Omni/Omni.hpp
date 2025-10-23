@@ -51,30 +51,14 @@ class ChassisCtrlRxPacket
     void registerCallback() final;
 };
 
-class ChassisResetNoticeTxPacket
-        : public COMM::TxPacket<COMM::SyncNoticePacket> {
-    friend class Omni;
-    ChassisResetNoticeTxPacket() : TxPacket(10.f) {}
-    void transmit(uint8_t *_buf, uint16_t _len) final;
-};
-
-class ChassisResetACKRxPacket : public COMM::RxPacket<COMM::SyncACKPacket, 1> {
-    friend class Omni;
-    ChassisResetACKRxPacket()
-    {
-        registerCallback();
-        stop();
-    } // manual invocation
-    void registerCallback() final;
-};
-
-
 class Omni : public Chassis {
 public:
     static constexpr float W_DIAMETER = 0.1625f;
     static constexpr float W_RADIUS = (W_DIAMETER / 2.f);
     static constexpr float W_CIRCUMFERENCE = (PI * W_DIAMETER);
     static constexpr float CHASSIS_R = 0.24911f;
+
+    static constexpr float WHEELS_MOTOR_FREQ = 500.f;
 
     static constexpr float MAX_VX_SPEED = 2.f;
     static constexpr float MAX_VY_SPEED = 2.f;
@@ -124,8 +108,6 @@ private:
 #endif
 #ifdef APP_CHASSIS_SLAVE
     ChassisCtrlRxPacket chassisCtrlRxPacket_;
-    ChassisResetNoticeTxPacket chassisResetNoticeTxPacket_;
-    ChassisResetACKRxPacket chassisResetACKRxPcket_;
 
     Subscriber<INS_SYS::INSData_s> *insSub_;
     INS_SYS::INSData_s insData_ = {};

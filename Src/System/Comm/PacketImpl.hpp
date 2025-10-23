@@ -152,7 +152,7 @@ public:
         uint8_t state;
         float vx;
         float vy;
-        float gimbalYaw;
+        float deltaYaw;
     };
 #pragma pack(push, 1)
     union Data_u {
@@ -160,7 +160,7 @@ public:
             bool gimbalReset : 1;
             int16_t vx : 16;
             int16_t vy : 16;
-            int16_t gimbalYaw : 16;
+            int16_t deltaYaw : 16;
             uint8_t state : 8;
             uint16_t reversed : 7;
         } content;
@@ -175,7 +175,7 @@ public:
         d.vx = static_cast<int16_t>(_protoData.vx * 1000.f);
         d.vy = static_cast<int16_t>(_protoData.vy * 1000.f);
         d.state = _protoData.state;
-        d.gimbalYaw = convertToInt16(_protoData.gimbalYaw);
+        d.deltaYaw = convertToInt16(_protoData.deltaYaw);
         d.reversed = 0;
         return data;
     }
@@ -186,7 +186,7 @@ public:
         protoData.vx = static_cast<float>(_data.content.vx) / 1000.f;
         protoData.vy = static_cast<float>(_data.content.vy) / 1000.f;
         protoData.state = _data.content.state;
-        protoData.gimbalYaw = convertToFloat(_data.content.gimbalYaw);
+        protoData.deltaYaw = convertToFloat(_data.content.deltaYaw);
         return protoData;
     }
 };

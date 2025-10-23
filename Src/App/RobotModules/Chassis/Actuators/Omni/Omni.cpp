@@ -31,21 +31,6 @@ void ChassisCtrlRxPacket::registerCallback()
               uid());
 }
 
-void ChassisResetNoticeTxPacket::transmit(uint8_t *_buf, uint16_t _len)
-{
-    Can::instance().transmitData(&HCAN1, uid(), _buf, _len);
-}
-
-void ChassisResetACKRxPacket::registerCallback()
-{
-    Can::instance().registerCallback(
-            &HCAN1, uid(), [this](const uint8_t *_rxBuf) {
-                xQueueSendFromISR(this->queue_, _rxBuf, nullptr);
-            });
-    LOG::info("ChassisResetACKRxPacket", " Receive cb registered, uid:0x%hx",
-              uid());
-}
-
 Omni::Omni()
 {
 #if !APP_USE_COMM
@@ -66,7 +51,7 @@ Omni::Omni()
             .comType = ComType_e::CAN,
             .workMode = WorkMode_e::QUAD_CURR,
             .offsetId = i,
-            .txFreq = 500.0f,
+            .txFreq = WHEELS_MOTOR_FREQ,
             .posPID = nullptr,
             .velPID = new IncrementalPid(0.6f, 0.0035f, 0.f, 3.f, 0.f),
             .isReverse = true,
@@ -116,12 +101,6 @@ void Omni::update(void *_param)
     msg.state = static_cast<FSMState_e>(chassisCtrlRxPacket_.data().state);
     msg.vx = chassisCtrlRxPacket_.data().vx;
     msg.vy = chassisCtrlRxPacket_.data().vy;
-
-    chassisResetNoticeTxPacket_.setData().data = insData_.yaw;
-    if (chassisResetACKRxPcket_.receive()) {
-        LOG::info("Omni", "Chassis reset notice ack received");
-        chassisResetNoticeTxPacket_.stop();
-    }
 #endif
 
     // TODO: yaw
@@ -201,7 +180,7 @@ void Omni::loadDeltaYaw()
 #endif
 #ifdef APP_CHASSIS_SLAVE
     insSub_->receive();
-    deltaYaw = getMinorArc(chassisCtrlRxPacket_.data().gimbalYaw, insData_.yaw);
+    deltaYaw = getMinorArc(chassisCtrlRxPacket_.data().deltaYaw, 0.f);
 #endif
     cosYaw_ = arm_cos_f32(deltaYaw);
     sinYaw_ = arm_sin_f32(deltaYaw);

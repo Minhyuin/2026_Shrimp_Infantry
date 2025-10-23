@@ -19,21 +19,6 @@ void ChassisCtrlTxPacket::transmit(uint8_t *_buf, uint16_t _len)
     Can::instance().transmitData(&HCAN1, uid(), _buf, _len);
 }
 
-void ChassisResetACKTxPcket::transmit(uint8_t *_buf, uint16_t _len)
-{
-    Can::instance().transmitData(&HCAN1, uid(), _buf, _len);
-}
-
-void ChassisResetNoticeRxPacket::registerCallback()
-{
-    Can::instance().registerCallback(
-            &HCAN1, uid(), [this](const uint8_t *_rxBuf) {
-                xQueueSendFromISR(this->queue_, _rxBuf, nullptr);
-            });
-    LOG::info("ChassisResetNoticeRxPacket", " Receive cb registered, uid:0x%hx",
-              uid());
-}
-
 Standard::Standard()
 {
     InitConfig_s pitchDM4310Config = {
@@ -98,8 +83,6 @@ void Standard::update(void *_param)
     };
     this->insSub_->receive();
 
-    updateCtrlYaw();
-
 #ifdef APP_GIMBAL_MASTER
     ChassisMsg_s cmsg{};
     if (xQueueReceive((((MsgBus_s *)_param)->chassisQueue), &cmsg, 0) ==
@@ -108,45 +91,11 @@ void Standard::update(void *_param)
         chassisCtrlTxPacket_.setData().vx = cmsg.vx;
         chassisCtrlTxPacket_.setData().vy = cmsg.vy;
     };
-    chassisCtrlTxPacket_.setData().gimbalYaw = ctrlYawAng_;
+    chassisCtrlTxPacket_.setData().deltaYaw = motors_.yaw->posNorm();
 
-    if (chassisResetNoticeRxPacket_.receive()) {
-        if (updateCtrlYawZero(chassisResetNoticeRxPacket_.data().data)) {
-            chassisResetACKTxPcket_.send();
-        }
-    }
 #endif
 
     this->stateFactory_.update();
-}
-
-void Standard::updateCtrlYaw()
-{
-    this->ctrlYawAng_ =
-            getMinorArc(this->insData_.yaw, this->constImuToChassisZeroArc_);
-}
-
-bool Standard::updateCtrlYawZero(float _chassisYaw)
-{
-    if (motors_.yaw->globalState == GlobalState_e::ONLINE) {
-        float constImuToGimbalCenterArc =
-                getMinorArc(this->insData_.yaw, motors_.yaw->posNorm());
-        this->constImuToChassisZeroArc_ =
-                getMinorArc(constImuToGimbalCenterArc, _chassisYaw);
-        LOG::info("Gimbal", "update ctrl yaw zero to %f",
-                  this->constImuToChassisZeroArc_);
-        return true;
-    } else {
-        return false;
-    }
-}
-
-void Standard::updateBaseYaw()
-{
-    this->baseYawAng_ = getMinorArc(this->ctrlYawAng_,
-                                    (motors_.yaw->posNorm() > PI) ?
-                                            motors_.yaw->posNorm() - (2 * PI) :
-                                            motors_.yaw->posNorm());
 }
 
 PINYMOTOR::IMotor *Standard::pitch() const { return motors_.pitch; }
