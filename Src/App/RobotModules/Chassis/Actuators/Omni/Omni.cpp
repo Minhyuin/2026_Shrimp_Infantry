@@ -27,7 +27,22 @@ void ChassisCtrlRxPacket::registerCallback()
             &HCAN1, uid(), [this](const uint8_t *_rxBuf) {
                 xQueueSendFromISR(this->queue_, _rxBuf, nullptr);
             });
-    LOG::info("ChassisCtrlRxPacket", " Receive cb registered, uId:0x%hx \n",
+    LOG::info("ChassisCtrlRxPacket", " Receive cb registered, uId:0x%hx",
+              uid());
+}
+
+void ChassisResetNoticeTxPacket::transmit(uint8_t *_buf, uint16_t _len)
+{
+    Can::instance().transmitData(&HCAN1, uid(), _buf, _len);
+}
+
+void ChassisResetACKRxPacket::registerCallback()
+{
+    Can::instance().registerCallback(
+            &HCAN1, uid(), [this](const uint8_t *_rxBuf) {
+                xQueueSendFromISR(this->queue_, _rxBuf, nullptr);
+            });
+    LOG::info("ChassisResetACKRxPacket", " Receive cb registered, uid:0x%hx",
               uid());
 }
 
@@ -101,6 +116,12 @@ void Omni::update(void *_param)
     msg.state = static_cast<FSMState_e>(chassisCtrlRxPacket_.data().state);
     msg.vx = chassisCtrlRxPacket_.data().vx;
     msg.vy = chassisCtrlRxPacket_.data().vy;
+
+    chassisResetNoticeTxPacket_.setData().data = insData_.yaw;
+    if (chassisResetACKRxPcket_.receive()) {
+        LOG::info("Omni", "Chassis reset notice ack received");
+        chassisResetNoticeTxPacket_.stop();
+    }
 #endif
 
     // TODO: yaw

@@ -9,6 +9,7 @@
 
 #include "IIR.hpp"
 
+#include "TxPacket.hpp"
 #include "RxPacket.hpp"
 #include "PacketImpl.hpp"
 
@@ -44,11 +45,29 @@ union Motors_u {
 
 class ChassisCtrlRxPacket
         : public COMM::RxPacket<COMM::ChassisCtrlPacketType, 1> {
-public:
+    friend class Omni;
     // TODO: slightly cumbersome like this or CRTP
     ChassisCtrlRxPacket() { registerCallback(); }
     void registerCallback() final;
 };
+
+class ChassisResetNoticeTxPacket
+        : public COMM::TxPacket<COMM::SyncNoticePacket> {
+    friend class Omni;
+    ChassisResetNoticeTxPacket() : TxPacket(10.f) {}
+    void transmit(uint8_t *_buf, uint16_t _len) final;
+};
+
+class ChassisResetACKRxPacket : public COMM::RxPacket<COMM::SyncACKPacket, 1> {
+    friend class Omni;
+    ChassisResetACKRxPacket()
+    {
+        registerCallback();
+        stop();
+    } // manual invocation
+    void registerCallback() final;
+};
+
 
 class Omni : public Chassis {
 public:
@@ -105,6 +124,9 @@ private:
 #endif
 #ifdef APP_CHASSIS_SLAVE
     ChassisCtrlRxPacket chassisCtrlRxPacket_;
+    ChassisResetNoticeTxPacket chassisResetNoticeTxPacket_;
+    ChassisResetACKRxPacket chassisResetACKRxPcket_;
+
     Subscriber<INS_SYS::INSData_s> *insSub_;
     INS_SYS::INSData_s insData_ = {};
 #endif
