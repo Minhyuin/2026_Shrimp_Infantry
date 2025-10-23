@@ -60,8 +60,8 @@ public:
     /// @brief speed change spinning
     float getSpinVel(uint32_t _cnt)
     {
-        float x = 1.f * (static_cast<float>(_cnt) * 0.001f);
-        float rslt = (MAX_SPIN_SPEED * sinf(x) * sinf(x)) + 1.f;
+        float x = 2.1f * (static_cast<float>(_cnt) * 0.001f);
+        float rslt = (MAX_SPIN_SPEED * sinf(x) * sinf(x)) + 2.5f;
         return spinDir_ ? rslt : -rslt;
     }
 
