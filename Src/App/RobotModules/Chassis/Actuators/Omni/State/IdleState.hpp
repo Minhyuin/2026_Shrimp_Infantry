@@ -5,6 +5,8 @@
 
 #include "PidBasic.hpp"
 
+#include "MotorCommonMacros.hpp"
+
 static PositionalPid gWzAP{ 10.f,   0.3f, 0.00f,
                             0.001f, 0.2f, CHASSIS::Omni::MAX_WZ_SPEED,
                             0.03f };
@@ -38,7 +40,9 @@ public:
         ref.vy = std::fmax(chassis_->getSpeed().vy - ACC,
                            std::fmin(chassis_->msg.vy,
                                      chassis_->getSpeed().vy + ACC));
-        ref.wz = wzAngPid_->calc(0, chassis_->deltaYaw);
+        float targetYaw = (fabs(chassis_->deltaYaw) > PI / 2.f) ? PI : 0.f;
+        ref.wz = wzAngPid_->calc(0, PINYMOTOR::getMinorArc(chassis_->deltaYaw,
+                                                           targetYaw));
         // ref.wz = 0;
         chassis_->ctrl(ref);
     }
