@@ -1,11 +1,9 @@
 #include "Standard.hpp"
 
-#include "PidBasic.hpp"
+#include "Bsp_can.hpp"
 
 #include "GM6020.hpp"
 #include "DM4310.hpp"
-
-#include "Bsp_can.hpp"
 
 #include "./State/StopState.hpp"
 #include "./State/LaunchState.hpp"
@@ -21,7 +19,7 @@ void ChassisCtrlTxPacket::transmit(uint8_t *_buf, uint16_t _len)
 
 Standard::Standard()
 {
-    InitConfig_s pitchDM4310Config = {
+    InitConfig_s pitchConfig = {
         .pComHandle = reinterpret_cast<uint32_t *>(&HCAN1),
         .comType = ComType_e::CAN,
         .workMode = WorkMode_e::MIT_TT,
@@ -31,12 +29,12 @@ Standard::Standard()
         .velPID = nullptr,
         .isReverse = PITCH_REVERSE,
     };
-    motors_.pitch = new DMMOTOR::DM4310("Pitch", pitchDM4310Config);
+    motors_.pitch = new DMMOTOR::DM4310("Pitch", pitchConfig);
     motors_.pitch->setZeroAng(PITCH_LAUNCH_ANG);
     LOG::info("Gimbal", "Pitch zeros has set to %f",
               motors_.pitch->data().zeroAng);
 
-    InitConfig_s yawGM6020Config = {
+    InitConfig_s yawConfig = {
         .pComHandle = reinterpret_cast<uint32_t *>(&HCAN1),
         .comType = ComType_e::CAN,
         .workMode = WorkMode_e::QUAD_CURR,
@@ -46,7 +44,7 @@ Standard::Standard()
         .velPID = nullptr,
         .isReverse = YAW_REVERSE,
     };
-    motors_.yaw = new DJIMOTOR::GM6020("Yaw", yawGM6020Config);
+    motors_.yaw = new DJIMOTOR::GM6020("Yaw", yawConfig);
     motors_.yaw->setZeroAng(YAW_LAUNCH_ANG);
     LOG::info("Gimbal", "Yaw zeros has set to %f", motors_.yaw->data().zeroAng);
 
@@ -92,6 +90,12 @@ void Standard::update(void *_param)
         chassisCtrlTxPacket_.setData().vy = cmsg.vy;
     };
     chassisCtrlTxPacket_.setData().deltaYaw = motors_.yaw->posNorm();
+
+    // vision send
+    vision.setData().roll = insData_.roll;
+    vision.setData().pitch = insData_.pitch;
+    vision.setData().yaw = insData_.yaw;
+    vision.setData().timestamp = xTaskGetTickCount();
 
 #endif
 

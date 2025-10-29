@@ -8,6 +8,8 @@
 
 #include "LPF.hpp"
 
+#include "Vision.hpp"
+
 #include "TxPacket.hpp"
 #include "RxPacket.hpp"
 #include "PacketImpl.hpp"
@@ -51,6 +53,8 @@ public:
 
     Standard();
 
+    Vision vision;
+
     PINYMOTOR::IMotor *pitch() const;
     PINYMOTOR::IMotor *yaw() const;
 
@@ -65,9 +69,6 @@ public:
     void update(void *_param);
 
     void loadResetState(bool _state);
-
-    FILTER::LPF outFilrPitch{ PITCH_MOTOR_FREQ, 4.f };
-    FILTER::LPF outFilrYaw{ YAW_MOTOR_FREQ, 3.f };
 
 private:
     Motors_u motors_;

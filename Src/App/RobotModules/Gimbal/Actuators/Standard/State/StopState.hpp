@@ -14,8 +14,6 @@ public:
 
     void enter() final
     {
-        gimbal_->outFilrYaw.reset();
-        gimbal_->outFilrPitch.reset();
         gimbal_->loadResetState(false);
 
         LOG::info("GimbalStop", "enter");
