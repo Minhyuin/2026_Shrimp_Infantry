@@ -76,24 +76,30 @@ public:
     static constexpr uint8_t LEN = (208 / 8); // bits to bytes
     static constexpr uint16_t ID = 0xA5;
     struct ProtoData_s {
+        uint8_t fire : 1;
+        float target_yaw;
+        float target_pitch;
         float yaw;
+        float yaw_vel;
+        float yaw_acc;
         float pitch;
-        float yawDiff;
-        float pitchDiff;
-        bool fire;
+        float pitch_vel;
+        float pitch_acc;
     };
 #pragma pack(push, 1)
     union Data_u {
         struct Data_s {
             uint8_t header;
+            uint8_t fire : 1; // 0-false 1-true
+            float target_yaw;
+            float target_pitch;
             float yaw;
+            float yaw_vel;
+            float yaw_acc;
             float pitch;
-            float yawDiff;
-            float pitchDiff;
-            uint8_t fire;
-            uint32_t captureTimestamp; // ms
-            uint16_t tOffset;          // ms
-            uint16_t checksum;
+            float pitch_vel;
+            float pitch_acc;
+            uint16_t checksum = 0;
         } content;
         uint8_t bytes[LEN];
     } data;
@@ -109,16 +115,15 @@ public:
         if (_data.content.header == ID &&
             Verify_CRC16_Check_Sum(const_cast<uint8_t *>(_data.bytes),
                                    LEN)) { // Don't safe but temporary
-            protoData.yaw = _data.content.yaw;
-            protoData.pitch = _data.content.pitch;
-            protoData.yawDiff = _data.content.yawDiff;
-            protoData.pitchDiff = _data.content.pitchDiff;
             protoData.fire = _data.content.fire;
+            protoData.target_yaw = _data.content.target_yaw;
+            protoData.target_pitch = _data.content.target_pitch;
             protoData.yaw = _data.content.yaw;
+            protoData.yaw_vel = _data.content.yaw_vel;
+            protoData.yaw_acc = _data.content.yaw_acc;
             protoData.pitch = _data.content.pitch;
-            protoData.yawDiff = _data.content.yawDiff;
-            protoData.pitchDiff = _data.content.pitchDiff;
-            protoData.fire = _data.content.fire;
+            protoData.pitch_vel = _data.content.pitch_vel;
+            protoData.pitch_acc = _data.content.pitch_acc;
         }
         return protoData;
     }
