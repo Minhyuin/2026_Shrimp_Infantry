@@ -16,23 +16,6 @@
 
 namespace GIMBAL {
 
-union Motors_u {
-    struct {
-        PINYMOTOR::IMotor *pitch;
-        PINYMOTOR::IMotor *yaw;
-    };
-    PINYMOTOR::IMotor *_[2];
-};
-
-union States_u {
-    struct {
-        float pos;
-        float vel;
-        float torq;
-    };
-    float _[2];
-};
-
 class ChassisCtrlTxPacket : public COMM::TxPacket<COMM::ChassisCtrlPacketType> {
     friend class Standard;
     // ChassisCtrlTxPacket() : TxPacket(500.f) {}
@@ -40,6 +23,14 @@ class ChassisCtrlTxPacket : public COMM::TxPacket<COMM::ChassisCtrlPacketType> {
 };
 
 class Standard : public Gimbal {
+    union Motors_u {
+        struct {
+            PINYMOTOR::IMotor *pitch;
+            PINYMOTOR::IMotor *yaw;
+        };
+        PINYMOTOR::IMotor *_[2];
+    };
+
 public:
     static constexpr float PITCH_LAUNCH_ANG = 6.25825691f;
     static constexpr float YAW_LAUNCH_ANG = 4.74211359f;

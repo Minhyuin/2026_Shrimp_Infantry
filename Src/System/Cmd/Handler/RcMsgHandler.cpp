@@ -9,6 +9,12 @@
 #ifdef GIMBAL_TYPE
 #include GIMBAL_FILE
 #endif
+#ifdef ARMORLOADER_TYPE
+#include ARMORLOADER_FILE
+#endif
+#ifdef ARMORBOOSTER_TYPE
+#include ARMORBOOSTER_FILE
+#endif
 
 #include "Smooth.hpp"
 
@@ -57,6 +63,8 @@ void RcMsgHandler::handle()
     rcMsg_.xMove = rcData->mouse.x;
     rcMsg_.yMove = rcData->mouse.y;
     rcMsg_.zRoller = rcData->mouse.z;
+
+    rcMsg_.wheelRocker = ((float)rcData->wheel - 1024.f) / 660.f;
 #elif EXTENSION_ET08A == 1
     ET08A::RcData_s *rcData = static_cast<ET08A::RcData_s *>(rc->getData());
 
@@ -81,38 +89,69 @@ void RcMsgHandler::masterHandle()
 {
     if (rcMsg_.rSwitch == RC_SW_DOWN) {
         // gimbal
-        gmsg_.state = GIMBAL::FSMState_e::STOP;
-        gmsg_.wPitch = gmsg_.wYaw = 0.f;
+        gimbalMsg_.state = GIMBAL::FSMState_e::STOP;
+        gimbalMsg_.wPitch = gimbalMsg_.wYaw = 0.f;
         // chassis
-        cmsg_.state = CHASSIS::FSMState_e::STOP;
-        cmsg_.vx = cmsg_.vy = 0.f;
+        chassisMsg_.state = CHASSIS::FSMState_e::STOP;
+        chassisMsg_.vx = chassisMsg_.vy = 0.f;
+        // ArmorLoader
+        armorLoaderMsg_.state = ARMORLOADER::FSMState_e::STOP;
+        armorLoaderMsg_.fire = false;
+        // ArmorBooster
+        armorBoosterMsg_.state = ARMORBOOSTER::FSMState_e::OFF;
     } else if (rcMsg_.rSwitch == RC_SW_MID) {
         // gimbal
-        gmsg_.state = GIMBAL::FSMState_e::RUN;
-        gmsg_.wPitch = -s_curve(ROCKER_PITCH_GAIN, rcMsg_.ly);
-        gmsg_.wYaw = -s_curve(ROCKER_YAW_GAIN, rcMsg_.lx);
+        gimbalMsg_.state = GIMBAL::FSMState_e::RUN;
+        gimbalMsg_.wPitch = -s_curve(ROCKER_PITCH_GAIN, rcMsg_.ly);
+        gimbalMsg_.wYaw = -s_curve(ROCKER_YAW_GAIN, rcMsg_.lx);
         // chassis
-        cmsg_.state = CHASSIS::FSMState_e::IDLE;
-        cmsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
-        cmsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
+        chassisMsg_.state = CHASSIS::FSMState_e::IDLE;
+        chassisMsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
+        chassisMsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
+        if (rcMsg_.lSwitch == RC_SW_DOWN) {
+            // ArmorLoader
+            armorLoaderMsg_.state = ARMORLOADER::FSMState_e::STOP;
+            // ArmorBooster
+            armorBoosterMsg_.state = ARMORBOOSTER::FSMState_e::OFF;
+        } else if (rcMsg_.lSwitch == RC_SW_MID) {
+            // ArmorLoader
+            armorLoaderMsg_.state = ARMORLOADER::FSMState_e::AUTO;
+            // ArmorBooster
+            armorBoosterMsg_.state = ARMORBOOSTER::FSMState_e::ON;
+        } else if (rcMsg_.lSwitch == RC_SW_UP) {
+            // ArmorLoader
+            armorLoaderMsg_.state = ARMORLOADER::FSMState_e::SINGLE;
+            // ArmorBooster
+            armorBoosterMsg_.state = ARMORBOOSTER::FSMState_e::ON;
+        }
+        armorLoaderMsg_.fire = rcMsg_.wheelRocker > WHEEL_THESHORLD ||
+                               rcMsg_.wheelRocker < -WHEEL_THESHORLD;
+
     } else if (rcMsg_.rSwitch == RC_SW_UP) {
         // gimbal
-        gmsg_.state = GIMBAL::FSMState_e::RUN;
-        gmsg_.wPitch = -s_curve(ROCKER_PITCH_GAIN, rcMsg_.ly);
-        gmsg_.wYaw = -s_curve(ROCKER_YAW_GAIN, rcMsg_.lx);
+        gimbalMsg_.state = GIMBAL::FSMState_e::RUN;
+        gimbalMsg_.wPitch = -s_curve(ROCKER_PITCH_GAIN, rcMsg_.ly);
+        gimbalMsg_.wYaw = -s_curve(ROCKER_YAW_GAIN, rcMsg_.lx);
         // chassis
         if (rcMsg_.lSwitch == RC_SW_DOWN) {
-            cmsg_.state = CHASSIS::FSMState_e::TANK;
+            chassisMsg_.state = CHASSIS::FSMState_e::TANK;
         } else {
-            cmsg_.state = CHASSIS::FSMState_e::SPIN;
+            chassisMsg_.state = CHASSIS::FSMState_e::SPIN;
         }
-        cmsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
-        cmsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
+        chassisMsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
+        chassisMsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
+        // ArmorLoader
+        armorLoaderMsg_.state = ARMORLOADER::FSMState_e::STOP;
+        armorLoaderMsg_.fire = false;
+        // ArmorBooster
+        armorBoosterMsg_.state = ARMORBOOSTER::FSMState_e::OFF;
     } else {
         return;
     }
-    notify(&cmsg_, msgBus_->chassisQueue);
-    notify(&gmsg_, msgBus_->gimbalQueue);
+    notify(&chassisMsg_, msgBus_->chassisQueue);
+    notify(&gimbalMsg_, msgBus_->gimbalQueue);
+    notify(&armorLoaderMsg_, msgBus_->armorLoaderQueue);
+    notify(&armorBoosterMsg_, msgBus_->armorBoosterQueue);
 }
 
 void RcMsgHandler::notify(Msg *_msg, QueueHandle_t _queue)

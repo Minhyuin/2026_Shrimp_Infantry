@@ -32,12 +32,16 @@ Cmd *cmd;
 #if !APP_USE_COMM || APP_CHASSIS_SLAVE
 #include CHASSIS_FILE
 CHASSIS::CHASSIS_TYPE chassis;
+#include ARMORLOADER_FILE
+ARMORLOADER::ARMORLOADER_TYPE armorLoader;
 #endif
 #endif
 #ifdef GIMBAL_TYPE
 #if !APP_USE_COMM || APP_GIMBAL_MASTER
 #include GIMBAL_FILE
 GIMBAL::GIMBAL_TYPE gimbal;
+#include ARMORBOOSTER_FILE
+ARMORBOOSTER::ARMORBOOSTER_TYPE armorBooster;
 #endif
 #endif
 
@@ -77,9 +81,11 @@ void AppManager::initApp()
 
 #if !APP_USE_COMM || APP_CHASSIS_SLAVE
     schedule([]() { chassis.update(cmd->getMsgBus()); });
+    schedule([]() { armorLoader.update(cmd->getMsgBus()); });
 #endif
 #if !APP_USE_COMM || APP_GIMBAL_MASTER
     schedule([]() { gimbal.update(cmd->getMsgBus()); });
+    schedule([]() { armorBooster.update(cmd->getMsgBus()); });
 #endif
 
     // TestModule
