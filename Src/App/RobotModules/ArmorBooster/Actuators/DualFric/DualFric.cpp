@@ -17,7 +17,7 @@ DualFric::DualFric()
     InitConfig_s fricLConfig = {
         .pComHandle = reinterpret_cast<uint32_t *>(&HCAN2),
         .comType = ComType_e::CAN,
-        .workMode = WorkMode_e::MIT_VDES,
+        .workMode = WorkMode_e::VDES,
         .offsetId = 2,
         .txFreq = FRIC_MOTOR_FREQ,
         .posPID = nullptr,
@@ -29,7 +29,7 @@ DualFric::DualFric()
     InitConfig_s fricRConfig = {
         .pComHandle = reinterpret_cast<uint32_t *>(&HCAN2),
         .comType = ComType_e::CAN,
-        .workMode = WorkMode_e::MIT_VDES,
+        .workMode = WorkMode_e::VDES,
         .offsetId = 3,
         .txFreq = FRIC_MOTOR_FREQ,
         .posPID = nullptr,

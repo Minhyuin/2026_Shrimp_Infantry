@@ -25,7 +25,7 @@ public:
 
     static constexpr float FRIC_MOTOR_FREQ = 10.f;
 
-    static constexpr bool FRIC_REVERSE = false;
+    static constexpr bool FRIC_REVERSE = true;
 
     DualFric();
 
