@@ -29,6 +29,8 @@ public:
 
     DualFric();
 
+    void ctrl(float _vel);
+
     void on();
     void off();
 
@@ -40,6 +42,8 @@ private:
     Motors_u motors_;
 
     FILTER::IIR3 velFltr_[2];
+
+    float targetVel_ = SLOW_FRIC_RATE;
 };
 
 }; // namespace ARMORBOOSTER

@@ -102,12 +102,14 @@ void RcMsgHandler::masterHandle()
     } else if (rcMsg_.rSwitch == RC_SW_MID) {
         // gimbal
         gimbalMsg_.state = GIMBAL::FSMState_e::RUN;
-        gimbalMsg_.wPitch = -s_curve(ROCKER_PITCH_GAIN, rcMsg_.ly);
-        gimbalMsg_.wYaw = -s_curve(ROCKER_YAW_GAIN, rcMsg_.lx);
+        gimbalMsg_.wPitch =
+                -SMOOTH::sCurve(ROCKER_PITCH_GAIN, rcMsg_.ly, T_ACC_CNT);
+        gimbalMsg_.wYaw =
+                -SMOOTH::sCurve(ROCKER_YAW_GAIN, rcMsg_.lx, T_ACC_CNT);
         // chassis
         chassisMsg_.state = CHASSIS::FSMState_e::IDLE;
-        chassisMsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
-        chassisMsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
+        chassisMsg_.vx = SMOOTH::sCurve(ROCKER_VX_GAIN, rcMsg_.ry, T_ACC_CNT);
+        chassisMsg_.vy = -SMOOTH::sCurve(ROCKER_VY_GAIN, rcMsg_.rx, T_ACC_CNT);
         if (rcMsg_.lSwitch == RC_SW_DOWN) {
             // ArmorLoader
             armorLoaderMsg_.state = ARMORLOADER::FSMState_e::STOP;
@@ -130,16 +132,18 @@ void RcMsgHandler::masterHandle()
     } else if (rcMsg_.rSwitch == RC_SW_UP) {
         // gimbal
         gimbalMsg_.state = GIMBAL::FSMState_e::RUN;
-        gimbalMsg_.wPitch = -s_curve(ROCKER_PITCH_GAIN, rcMsg_.ly);
-        gimbalMsg_.wYaw = -s_curve(ROCKER_YAW_GAIN, rcMsg_.lx);
+        gimbalMsg_.wPitch =
+                -SMOOTH::sCurve(ROCKER_PITCH_GAIN, rcMsg_.ly, T_ACC_CNT);
+        gimbalMsg_.wYaw =
+                -SMOOTH::sCurve(ROCKER_YAW_GAIN, rcMsg_.lx, T_ACC_CNT);
         // chassis
         if (rcMsg_.lSwitch == RC_SW_DOWN) {
             chassisMsg_.state = CHASSIS::FSMState_e::TANK;
         } else {
             chassisMsg_.state = CHASSIS::FSMState_e::SPIN;
         }
-        chassisMsg_.vx = s_curve(ROCKER_VX_GAIN, rcMsg_.ry);
-        chassisMsg_.vy = -s_curve(ROCKER_VY_GAIN, rcMsg_.rx);
+        chassisMsg_.vx = SMOOTH::sCurve(ROCKER_VX_GAIN, rcMsg_.ry, T_ACC_CNT);
+        chassisMsg_.vy = -SMOOTH::sCurve(ROCKER_VY_GAIN, rcMsg_.rx, T_ACC_CNT);
         // ArmorLoader
         armorLoaderMsg_.state = ARMORLOADER::FSMState_e::STOP;
         armorLoaderMsg_.fire = false;
