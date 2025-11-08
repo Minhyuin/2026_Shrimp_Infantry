@@ -102,16 +102,10 @@ private:
 
     FILTER::IIR3 velFltr_[4];
 
-#if !APP_USE_COMM
-    GimbalYawMsg_s gimbalYawMsg_;
-    Subscriber<GimbalYawMsg_s> *gimbalYawSub_;
-#endif
-#ifdef APP_CHASSIS_SLAVE
     ChassisCtrlRxPacket chassisCtrlRxPacket_;
 
     Subscriber<INS_SYS::INSData_s> *insSub_;
     INS_SYS::INSData_s insData_ = {};
-#endif
 
     float cosYaw_ = 0.f;
     float sinYaw_ = 0.f;

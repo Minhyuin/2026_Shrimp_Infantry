@@ -33,17 +33,10 @@ void ChassisCtrlRxPacket::registerCallback()
 
 Omni::Omni()
 {
-#if !APP_USE_COMM
-    // NOLINTBEGIN
-    gimbalYawSub_ = new Subscriber<GimbalYawMsg_s>(
-            1, &TopicRouter::instance().gimbalYawTopic, &gimbalYawMsg_);
-    // NOLINTEND
-#else
     // NOLINTBEGIN
     insSub_ = new Subscriber<INS_SYS::INSData_s>(
             4, &TopicRouter::instance().insTopic, &insData_);
     // NOLINTEND
-#endif
 
     for (uint8_t i = 1; i <= 4; i++) {
         InitConfig_s m3508Config = {
@@ -93,15 +86,9 @@ void Omni::enter()
 
 void Omni::update(void *_param)
 {
-#if !APP_USE_COMM
-    if (xQueueReceive((((MsgBus_s *)_param)->chassisQueue), &msg, 0) ==
-        pdTRUE) {
-    };
-#else
     msg.state = static_cast<FSMState_e>(chassisCtrlRxPacket_.data().state);
     msg.vx = chassisCtrlRxPacket_.data().vx;
     msg.vy = chassisCtrlRxPacket_.data().vy;
-#endif
 
     // TODO: yaw
     loadDeltaYaw();
@@ -170,28 +157,15 @@ void Omni::ctrl(const Speed_u &_refSpeed)
 
 void Omni::loadDeltaYaw()
 {
-// Master Board method
-#if !APP_USE_COMM
-    if (gimbalYawSub_->receive()) {
-        deltaYaw =
-                getMinorArc(gimbalYawMsg_.followYaw, gimbalYawMsg_.chassisYaw);
-    }
-
-#endif
-#ifdef APP_CHASSIS_SLAVE
+    // Master Board method
     insSub_->receive();
     deltaYaw = getMinorArc(chassisCtrlRxPacket_.data().deltaYaw, 0.f);
-#endif
+
     cosYaw_ = arm_cos_f32(deltaYaw);
     sinYaw_ = arm_sin_f32(deltaYaw);
 };
 
 bool Omni::isGimbalReset() const
 {
-#if !APP_USE_COMM
-    return gimbalYawMsg_.isReset;
-#endif
-#ifdef APP_CHASSIS_SLAVE
     return chassisCtrlRxPacket_.data().gimbalReset;
-#endif
 }

@@ -139,10 +139,5 @@ void Standard::ctrlYaw(PID *_angPID, PID *_velPID, float _pos)
 
 void Standard::loadResetState(bool _state)
 {
-#if !APP_USE_COMM
-    gimbalYawMsg_.isReset = _state;
-#endif
-#ifdef APP_GIMBAL_MASTER
     chassisCtrlTxPacket_.setData().gimbalReset = _state;
-#endif
 }
