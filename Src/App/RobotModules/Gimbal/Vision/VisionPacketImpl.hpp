@@ -77,28 +77,28 @@ public:
     static constexpr uint16_t ID = 0xA5;
     struct ProtoData_s {
         uint8_t fire : 1;
-        float target_yaw;
-        float target_pitch;
+        float targetYaw;
+        float targetPitch;
         float yaw;
-        float yaw_vel;
-        float yaw_acc;
+        float yawVel;
+        float yawAcc;
         float pitch;
-        float pitch_vel;
-        float pitch_acc;
+        float pitchVel;
+        float pitchAcc;
     };
 #pragma pack(push, 1)
     union Data_u {
         struct Data_s {
             uint8_t header;
             uint8_t fire : 1; // 0-false 1-true
-            float target_yaw;
-            float target_pitch;
+            float targetYaw;
+            float targetPitch;
             float yaw;
-            float yaw_vel;
-            float yaw_acc;
+            float yawVel;
+            float yawAcc;
             float pitch;
-            float pitch_vel;
-            float pitch_acc;
+            float pitchVel;
+            float pitchAcc;
             uint16_t checksum = 0;
         } content;
         uint8_t bytes[LEN];
@@ -116,14 +116,14 @@ public:
             Verify_CRC16_Check_Sum(const_cast<uint8_t *>(_data.bytes),
                                    LEN)) { // Don't safe but temporary
             protoData.fire = _data.content.fire;
-            protoData.target_yaw = _data.content.target_yaw;
-            protoData.target_pitch = _data.content.target_pitch;
+            protoData.targetYaw = _data.content.targetYaw;
+            protoData.targetPitch = _data.content.targetPitch;
             protoData.yaw = _data.content.yaw;
-            protoData.yaw_vel = _data.content.yaw_vel;
-            protoData.yaw_acc = _data.content.yaw_acc;
+            protoData.yawVel = _data.content.yawVel;
+            protoData.yawAcc = _data.content.yawAcc;
             protoData.pitch = _data.content.pitch;
-            protoData.pitch_vel = _data.content.pitch_vel;
-            protoData.pitch_acc = _data.content.pitch_acc;
+            protoData.pitchVel = _data.content.pitchVel;
+            protoData.pitchAcc = _data.content.pitchAcc;
         }
         return protoData;
     }

@@ -12,7 +12,7 @@ static volatile float yawGimbalExpOffset = 0.f;
 
 static PositionalPid runPitchAngPID(50.f, 50.f, 0.001f, 0.001f, 1.f, 10.f, 0.f);
 static PositionalPid runPitchVelPID(0.7f, 0.f, 0.f, 0.001f, 0.f, 7.f, 0.f);
-static PositionalPid runYawAngPID(25.f, 30.f, 0.f, 0.001f, 0.1f, 10.f, 0.f);
+static PositionalPid runYawAngPID(40.f, 30.f, 0.f, 0.001f, 0.1f, 10.f, 0.03f);
 static PositionalPid runYawVelPID(0.3f, 0.f, 0.f, 0.001f, 0.f, 1.2f, 0.f);
 
 namespace GIMBAL {
@@ -57,12 +57,6 @@ public:
 
     void run() final
     {
-        // update yaw range
-        float rangeCenter = PINYMOTOR::getMinorArc(gimbal_->ins().yaw,
-                                                   gimbal_->yaw()->posNorm());
-        imuYawMinAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_START_ANG);
-        imuYawMaxAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_END_ANG);
-
         // update ctrl ang
         cmdImuPitchAng_ = PINYMOTOR::clampArc(
                 cmdImuPitchAng_ + (gimbal_->msg.wPitch * 0.001f),
@@ -72,6 +66,11 @@ public:
                 PINYMOTOR::clampArc(cmdImuPitchAngWithOffset_,
                                     IMU_PITCH_START_ANG, IMU_PITCH_END_ANG);
 
+        // update yaw range
+        // float rangeCenter = PINYMOTOR::getMinorArc(gimbal_->ins().yaw,
+        //                                            gimbal_->yaw()->posNorm());
+        // imuYawMinAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_START_ANG);
+        // imuYawMaxAng_ = PINYMOTOR::rangeMap(rangeCenter + IMU_YAW_END_ANG);
         // cmdImuYawAng_ = PINYMOTOR::clampArc(
         //         cmdImuYawAng_ + (gimbal_->msg.wYaw * 0.001f), imuYawMinAng_,
         //         imuYawMaxAng_);
@@ -80,22 +79,10 @@ public:
         // cmdImuYawAngWithOffset_ = PINYMOTOR::clampArc(
         //         cmdImuYawAngWithOffset_, imuYawMinAng_, imuYawMaxAng_);
 
-        // calc ang with motor
-        float insPitchDelArc = PINYMOTOR::getMinorArc(cmdImuPitchAngWithOffset_,
-                                                      gimbal_->ins().pitch);
-        float insYawDelArc = PINYMOTOR::getMinorArc(cmdImuYawAngWithOffset_,
-                                                    gimbal_->ins().yaw);
-
-        // joints' target pos
-        cmdMotorPitchAng_ = PINYMOTOR::rangeMap(gimbal_->pitch()->posNorm() +
-                                                insPitchDelArc);
-        cmdMotorYawAng_ =
-                PINYMOTOR::rangeMap(gimbal_->yaw()->posNorm() + insYawDelArc);
-
-        // ctrl
         gimbal_->ctrlPitch(pids_.pitchAngPid, pids_.pitchVelPid,
-                           cmdMotorPitchAng_);
-        gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid, cmdMotorYawAng_);
+                           cmdImuPitchAngWithOffset_);
+        gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid,
+                         cmdImuYawAngWithOffset_);
     }
 
     void exit() final
@@ -112,8 +99,10 @@ public:
             return FSMState_e::STOP;
         else if (gimbal_->msg.state == FSMState_e::RUN)
             return FSMState_e::RUN;
+        else if (gimbal_->msg.state == FSMState_e::AUTO)
+            return FSMState_e::AUTO;
         else
-            return FSMState_e::RUN;
+            return FSMState_e::AUTO;
     }
 
 private:
@@ -133,4 +122,5 @@ private:
     float cmdMotorPitchAng_;
     float cmdMotorYawAng_;
 };
+
 } // namespace GIMBAL
