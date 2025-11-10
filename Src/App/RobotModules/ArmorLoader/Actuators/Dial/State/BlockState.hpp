@@ -18,6 +18,7 @@ public:
 
     void enter() final
     {
+        loader_->enter();
         blockCnt_ = 1;
         LOG::info("ArmorLoaderBlock", " enter");
     }

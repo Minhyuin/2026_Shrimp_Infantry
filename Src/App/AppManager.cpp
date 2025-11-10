@@ -82,9 +82,9 @@ void AppManager::initApp()
 
 #if !APP_USE_COMM || APP_CHASSIS_SLAVE
     chassis.init();
-    schedule([]() { chassis.update(cmd->getMsgBus()); });
+    schedule([]() { chassis->update(cmd->getMsgBus()); });
     armorLoader.init();
-    schedule([]() { armorLoader.update(cmd->getMsgBus()); });
+    schedule([]() { armorLoader->update(cmd->getMsgBus()); });
 #endif
 #if !APP_USE_COMM || APP_GIMBAL_MASTER
     gimbal.init();

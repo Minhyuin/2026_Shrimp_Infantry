@@ -30,7 +30,11 @@ public:
         pids_.dialVelPid = &autoDialVelPID;
     }
 
-    void enter() final { LOG::info("ArmorLoaderAuto", " enter"); }
+    void enter() final
+    {
+        loader_->enter();
+        LOG::info("ArmorLoaderAuto", " enter");
+    }
 
     void run() final
     {
