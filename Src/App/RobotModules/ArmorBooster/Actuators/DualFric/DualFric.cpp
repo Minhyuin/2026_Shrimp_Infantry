@@ -74,14 +74,14 @@ void DualFric::update(void *_param)
 void DualFric::ctrl(float _vel)
 {
     for (auto &i : motors_._) {
-        i->cmdVel(SLOW_FRIC_RATE);
+        i->cmdVel(_vel);
     }
 }
 
 void DualFric::on()
 {
     float constTarget = SLOW_FRIC_RATE;
-    SMOOTH::slopeFollowing(&constTarget, &targetVel_, 5.f);
+    SMOOTH::slopeFollowing(&constTarget, &targetVel_, 1.f);
     ctrl(targetVel_);
 }
 
@@ -92,7 +92,7 @@ void DualFric::off()
         stop();
     } else {
         float constZero = 0;
-        SMOOTH::slopeFollowing(&constZero, &targetVel_, 5.f);
+        SMOOTH::slopeFollowing(&constZero, &targetVel_, 1.f);
         ctrl(targetVel_);
     }
 }

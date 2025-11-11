@@ -99,10 +99,10 @@ public:
             return FSMState_e::STOP;
         else if (gimbal_->msg.state == FSMState_e::RUN)
             return FSMState_e::RUN;
-        else if (gimbal_->msg.state == FSMState_e::AUTO)
-            return FSMState_e::AUTO;
+        // else if (gimbal_->msg.state == FSMState_e::AUTO)
+        //     return FSMState_e::AUTO;
         else
-            return FSMState_e::AUTO;
+            return FSMState_e::RUN;
     }
 
 private:

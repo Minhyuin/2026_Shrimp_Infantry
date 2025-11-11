@@ -100,9 +100,6 @@ private:
     float cmdImuPitchAng_;
 
     float cmdImuYawAng_;
-
-    float cmdMotorPitchAng_;
-    float cmdMotorYawAng_;
 };
 
 } // namespace GIMBAL

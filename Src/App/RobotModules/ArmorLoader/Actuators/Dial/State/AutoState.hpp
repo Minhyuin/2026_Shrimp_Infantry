@@ -6,7 +6,7 @@
 #include "PidBasic.hpp"
 #include "MotorCommonMacros.hpp"
 
-static IncrementalPid autoDialVelPID(0, 0, 0, 0, 0);
+static IncrementalPid autoDialVelPID(1.f, 0.005f, 0, 10.f, 0);
 
 namespace ARMORLOADER {
 

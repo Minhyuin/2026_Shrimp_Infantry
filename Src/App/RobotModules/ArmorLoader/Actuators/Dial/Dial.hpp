@@ -11,7 +11,8 @@
 
 namespace ARMORLOADER {
 
-class ShooterCtrlRxPacket : public COMM::RxPacket<COMM::ArmorBoosterPacket, 1> {
+class ShooterCtrlRxPacket
+        : public COMM::RxPacket<COMM::ArmorBoosterPacketType, 1> {
     friend class Dial;
     ShooterCtrlRxPacket() { registerCallback(); }
     void registerCallback() final;
@@ -26,7 +27,7 @@ class Dial : public ArmorLoader {
     };
 
 public:
-    static constexpr float OUTER_RR = 1.f;
+    static constexpr float OUTER_RR = 5.f / 2.f;
 
     static constexpr uint8_t BULLET_NUM_ROUND = 8;
 

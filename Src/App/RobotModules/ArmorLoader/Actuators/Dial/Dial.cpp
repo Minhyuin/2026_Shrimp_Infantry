@@ -69,6 +69,7 @@ void Dial::enter()
 void Dial::update(void *_param)
 {
     msg.state = static_cast<FSMState_e>(shooterCtrlRxPacket_.data().state);
+    msg.fire = shooterCtrlRxPacket_.data().fire;
 
     vel_ = velFltr_.process(dial()->vel());
 

@@ -191,7 +191,7 @@ public:
     }
 };
 
-class ArmorBoosterPacket {
+class ArmorBoosterPacketType {
 public:
     static constexpr uint8_t LEN = 4;
     static constexpr uint16_t ID = 0x22;
