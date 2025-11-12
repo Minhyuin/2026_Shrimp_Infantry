@@ -93,15 +93,9 @@ void Dial::ctrl(PID *_velPID, float _vel)
     dial()->cmdTorq(_velPID->calc(_vel, vel_));
 }
 
-void Dial::ctrlSingl(PID *_posPID, PID *_velPID, float _ang)
+void Dial::ctrl(PID *_posPID, PID *_velPID, float _ang)
 {
-    float v = _velPID->calc(_ang, dial()->pos());
-    dial()->cmdTorq(_velPID->calc(v, vel_));
-}
-
-void Dial::ctrlMulti(PID *_posPID, PID *_velPID, float _ang)
-{
-    float v = _velPID->calc(_ang, dial()->posNorm());
+    float v = _posPID->calc(_ang, dial()->pos());
     dial()->cmdTorq(_velPID->calc(v, vel_));
 }
 
