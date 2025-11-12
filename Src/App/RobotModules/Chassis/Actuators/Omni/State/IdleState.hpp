@@ -7,9 +7,9 @@
 
 #include "MotorCommonMacros.hpp"
 
-static PositionalPid gWzAP{ 10.f,   0.3f, 0.00f,
+static PositionalPid gWzAP{ 7.f,    0.3f, 0.00f,
                             0.001f, 0.2f, CHASSIS::Omni::MAX_WZ_SPEED,
-                            0.03f };
+                            0.1f };
 
 namespace CHASSIS {
 

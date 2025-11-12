@@ -17,7 +17,7 @@ public:
     void enter() final
     {
         chassis_->enter();
-        LOG::info("ChassisRun", " enter");
+        LOG::info("ChassisTank", " enter");
     }
 
     void run() final
@@ -34,7 +34,7 @@ public:
         chassis_->ctrl(ref);
     }
 
-    void exit() final { LOG::info("ChassisRun", " exit"); }
+    void exit() final { LOG::info("ChassisTank", " exit"); }
 
 
     FSMState_e checkChange() final

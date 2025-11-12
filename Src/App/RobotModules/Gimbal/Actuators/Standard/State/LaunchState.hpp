@@ -13,8 +13,8 @@ static volatile float launchYawStep = 0.5f;
 static PositionalPid launchPitchAngPID(30.f, 100.f, 0.f, 0.001f, 3.f, 10.f,
                                        0.f);
 static PositionalPid launchPitchVelPID(0.7f, 0.f, 0.f, 0.001f, 0.f, 7.f, 0.f);
-static PositionalPid launchYawAngPID(8.f, 30.f, 0.f, 0.001f, 0.1f, 4.f, 0.f);
-static PositionalPid launchYawVelPID(0.1f, 0.f, 0.0001f, 0.001f, 0.f, 1.2f,
+static PositionalPid launchYawAngPID(15.f, 30.f, 0.5f, 0.001f, 0.1f, 7.f, 0.f);
+static PositionalPid launchYawVelPID(0.3f, 0.f, 0.0001f, 0.001f, 0.f, 2.23f,
                                      0.f);
 
 namespace GIMBAL {
@@ -51,8 +51,17 @@ public:
         launchTotalTime_ = 0;
         launchFinishTime_ = 0;
 
+        // pitch target
         cmdMotorPitchAng_ = gimbal_->ins().pitch - gimbal_->pitch()->posNorm();
-        cmdMotorYawAng_ = gimbal_->ins().yaw - gimbal_->yaw()->posNorm();
+
+        // yaw target
+        if (fabs(PINYMOTOR::getMinorArc(gimbal_->yaw()->posNorm(), 0)) >
+            PI / 2.f) {
+            cmdMotorYawAng_ =
+                    gimbal_->ins().yaw - gimbal_->yaw()->posNorm() + PI;
+        } else {
+            cmdMotorYawAng_ = gimbal_->ins().yaw - gimbal_->yaw()->posNorm();
+        }
 
         gimbal_->enter();
 

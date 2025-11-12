@@ -18,7 +18,7 @@ public:
     void enter() final
     {
         chassis_->enter();
-        LOG::info("ChassisRun", " enter");
+        LOG::info("ChassisSpin", " enter");
     }
 
     void run() final
@@ -39,7 +39,7 @@ public:
     {
         spinCnt_ = 0;
         spinDir_ = !spinDir_;
-        LOG::info("ChassisRun", " exit");
+        LOG::info("ChassisSpin", " exit");
     }
 
 
