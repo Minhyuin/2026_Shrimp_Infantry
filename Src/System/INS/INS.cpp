@@ -9,7 +9,7 @@ using namespace INS_SYS;
 
 // static INSData_s ansINS;
 
-#if APP_CHASSIS_SLAVE
+#if TARGET_SLAVE
 // default accelerometer calibration
 static constexpr AccCaliParams_s ACC_CALI = {
 
@@ -35,7 +35,7 @@ static constexpr GyroCaliParams_s GYRO_CALI = {
 constexpr float IMU_OFFSET_X = (-3.58f * 0.001f);
 constexpr float IMU_OFFSET_Y = (-126.19f * 0.001f);
 #endif
-#if !APP_USE_COMM || APP_GIMBAL_MASTER
+#if !APP_USE_COMM || TARGET_MASTER
 // default accelerometer calibration
 static constexpr AccCaliParams_s ACC_CALI = {
 
@@ -64,8 +64,7 @@ constexpr float IMU_OFFSET_Y = (3.12f * 0.001f);
 
 INS::INS(SPI_HandleTypeDef *_spi)
         : Task<INS, 384>("insTask", TaskPriority_e::HIGH3)
-        , insPub_(new Publisher<INSData_s>(&TopicRouter::instance().insTopic,
-                                           &insDat_))
+        , insPub_(new Publisher<INSData_s>(&TopicRouter::instance().insTopic, &insDat_))
 {
     init(_spi);
 
@@ -77,8 +76,7 @@ void INS::init(SPI_HandleTypeDef *_spi)
     while (bmi088_.init(_spi))
         // wait for ACK from BMI088
         ;
-    imuCali_.init(ACC_CALI, GYRO_CALI, bmi088_.getAccelMappingVaule(),
-                  bmi088_.getGyroMappingVaule());
+    imuCali_.init(ACC_CALI, GYRO_CALI, bmi088_.getAccelMappingVaule(), bmi088_.getGyroMappingVaule());
     DCM_.init();
 }
 
@@ -93,18 +91,14 @@ void INS::task()
         bmi088.read();    // serialize data to real format
 
 #if INS_ACCEL_CALIBRATION
-        AccelCali::instance().update(
-                bmi088.getRawAccelX(), bmi088.getRawAccelY(),
-                bmi088.getRawAccelZ(), bmi088.getRawGyroX(),
-                bmi088.getRawGyroY(), bmi088.getRawGyroZ(),
-                bmi088.getAccelMappingVaule(), bmi088.getGyroMappingVaule());
+        AccelCali::instance().update(bmi088.getRawAccelX(), bmi088.getRawAccelY(), bmi088.getRawAccelZ(),
+                                     bmi088.getRawGyroX(), bmi088.getRawGyroY(), bmi088.getRawGyroZ(),
+                                     bmi088.getAccelMappingVaule(), bmi088.getGyroMappingVaule());
 #else
         // update IMU calibration
         cali.updateTemperature(bmi088.getTemperature());
-        cali.correctA(bmi088.getRawAccelX(), bmi088.getRawAccelY(),
-                      bmi088.getRawAccelZ());
-        cali.correctG(bmi088.getRawGyroX(), bmi088.getRawGyroY(),
-                      bmi088.getRawGyroZ());
+        cali.correctA(bmi088.getRawAccelX(), bmi088.getRawAccelY(), bmi088.getRawAccelZ());
+        cali.correctG(bmi088.getRawGyroX(), bmi088.getRawGyroY(), bmi088.getRawGyroZ());
         if constexpr (CORRECT_IMU_DATA) {
             cali.steadyStateDetection();
         }
@@ -125,31 +119,21 @@ void INS::task()
         // Pitch: Head up decrease(-)
         // Yaw: Clockwise decrease(-) when viewed from above
         auto &data = rawDat_;
-#if APP_CHASSIS_SLAVE
+#if TARGET_SLAVE
         data = {
-            .a = { .x = cali.getOutput().ax,
-                   .y = cali.getOutput().ay,
-                   .z = -cali.getOutput().az },
-            .g = { .x = -cali.getOutput().gx,
-                   .y = -cali.getOutput().gy,
-                   .z = cali.getOutput().gz },
+            .a = { .x = cali.getOutput().ax, .y = cali.getOutput().ay, .z = -cali.getOutput().az },
+            .g = { .x = -cali.getOutput().gx, .y = -cali.getOutput().gy, .z = cali.getOutput().gz },
         };
 #endif
 
-#if !APP_USE_COMM || APP_GIMBAL_MASTER
+#if !APP_USE_COMM || TARGET_MASTER
         data = {
-            .a = { .x = cali.getOutput().ay,
-                   .y = -cali.getOutput().ax,
-                   .z = -cali.getOutput().az },
-            .g = { .x = -cali.getOutput().gy,
-                   .y = cali.getOutput().gx,
-                   .z = cali.getOutput().gz },
+            .a = { .x = cali.getOutput().ay, .y = -cali.getOutput().ax, .z = -cali.getOutput().az },
+            .g = { .x = -cali.getOutput().gy, .y = cali.getOutput().gx, .z = cali.getOutput().gz },
         };
 #endif
-        data.a.x = data.a.x - (data.g.y * data.g.z * IMU_OFFSET_Y -
-                               data.g.z * data.g.z * IMU_OFFSET_X);
-        data.a.y = data.a.y - (data.g.z * data.g.x * IMU_OFFSET_X -
-                               data.g.x * data.g.z * IMU_OFFSET_Y);
+        data.a.x = data.a.x - (data.g.y * data.g.z * IMU_OFFSET_Y - data.g.z * data.g.z * IMU_OFFSET_X);
+        data.a.y = data.a.y - (data.g.z * data.g.x * IMU_OFFSET_X - data.g.x * data.g.z * IMU_OFFSET_Y);
 
         // update INS
         update(bmi088_.getTimestamp());
@@ -164,13 +148,11 @@ void INS::update(float _dt)
     this->dt_ = _dt; // update time interval
 
     // Update DCM algorithm
-    DCM_.update(rawDat_.g.x, rawDat_.g.y, rawDat_.g.z, rawDat_.a.x, rawDat_.a.y,
-                rawDat_.a.z, this->dt_);
+    DCM_.update(rawDat_.g.x, rawDat_.g.y, rawDat_.g.z, rawDat_.a.x, rawDat_.a.y, rawDat_.a.z, this->dt_);
 
     // Quaternion data
     DCM_.getQuaternion(insDat_.q);
-    float w = insDat_.q[0], x = insDat_.q[1], y = insDat_.q[2],
-          z = insDat_.q[3];
+    float w = insDat_.q[0], x = insDat_.q[1], y = insDat_.q[2], z = insDat_.q[3];
 
     // Get the Euler angles
     insDat_.roll = DCM_.getRoll();
