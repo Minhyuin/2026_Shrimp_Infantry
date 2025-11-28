@@ -1,5 +1,5 @@
-CONFIG_TARGET_MASTER=y
-# CONFIG_TARGET_SLAVE is not set
+# CONFIG_TARGET_MASTER is not set
+CONFIG_TARGET_SLAVE=y
 
 #
 # Soc config
