@@ -10,7 +10,7 @@
 static volatile float pitchGimbalExpOffset = 0.f;
 static volatile float yawGimbalExpOffset = 0.f;
 
-static PositionalPid runPitchAngPID(50.f, 50.f, 0.001f, 0.001f, 1.f, 10.f, 0.f);
+static PositionalPid runPitchAngPID(80.f, 50.f, 0.001f, 0.001f, 1.f, 15.f, 0.f);
 static PositionalPid runPitchVelPID(0.7f, 0.f, 0.f, 0.001f, 0.f, 7.f, 0.f);
 static PositionalPid runYawAngPID(60.f, 30.f, 1.5f, 0.001f, 0.1f, 10.f, 0.f);
 static PositionalPid runYawVelPID(0.5f, 0.f, 0.f, 0.001f, 0.f, 2.23f, 0.f);
@@ -36,8 +36,7 @@ class RunState : public FSMState<FSMState_e> {
     static constexpr float IMU_YAW_END_ANG = PI / 1.f;
 
 public:
-    RunState(Standard *_gimbal)
-            : FSMState<FSMState_e>(FSMState_e::RUN), gimbal_(_gimbal)
+    RunState(Standard *_gimbal) : FSMState<FSMState_e>(FSMState_e::RUN), gimbal_(_gimbal)
     {
         pids_.pitchAngPid = &runPitchAngPID;
         pids_.pitchVelPid = &runPitchVelPID;
@@ -58,13 +57,11 @@ public:
     void run() final
     {
         // update ctrl ang
-        cmdImuPitchAng_ = PINYMOTOR::clampArc(
-                cmdImuPitchAng_ + (gimbal_->msg.wPitch * 0.001f),
-                IMU_PITCH_START_ANG, IMU_PITCH_END_ANG);
+        cmdImuPitchAng_ = PINYMOTOR::clampArc(cmdImuPitchAng_ + (gimbal_->msg.wPitch * 0.001f), IMU_PITCH_START_ANG,
+                                              IMU_PITCH_END_ANG);
         cmdImuPitchAngWithOffset_ = cmdImuPitchAng_ + pitchGimbalExpOffset;
         cmdImuPitchAngWithOffset_ =
-                PINYMOTOR::clampArc(cmdImuPitchAngWithOffset_,
-                                    IMU_PITCH_START_ANG, IMU_PITCH_END_ANG);
+                PINYMOTOR::clampArc(cmdImuPitchAngWithOffset_, IMU_PITCH_START_ANG, IMU_PITCH_END_ANG);
 
         // update yaw range
         // float rangeCenter = PINYMOTOR::getMinorArc(gimbal_->ins().yaw,
@@ -79,10 +76,8 @@ public:
         // cmdImuYawAngWithOffset_ = PINYMOTOR::clampArc(
         //         cmdImuYawAngWithOffset_, imuYawMinAng_, imuYawMaxAng_);
 
-        gimbal_->ctrlPitch(pids_.pitchAngPid, pids_.pitchVelPid,
-                           cmdImuPitchAngWithOffset_);
-        gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid,
-                         cmdImuYawAngWithOffset_);
+        gimbal_->ctrlPitch(pids_.pitchAngPid, pids_.pitchVelPid, cmdImuPitchAngWithOffset_);
+        gimbal_->ctrlYaw(pids_.yawAngPid, pids_.yawVelPid, cmdImuYawAngWithOffset_);
     }
 
     void exit() final

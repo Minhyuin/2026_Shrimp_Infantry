@@ -8,12 +8,10 @@ namespace CHASSIS {
 class SpinState : public FSMState<FSMState_e> {
     static constexpr float ACC = 0.5f;
     static constexpr float MAX_SPIN_SPEED = 5.0f;
+    static constexpr float NORMAL_SPIN_SPEED = 0.4f * 2.f * PI;
 
 public:
-    SpinState(Omni *_chassis)
-            : FSMState<FSMState_e>(FSMState_e::SPIN), chassis_(_chassis)
-    {
-    }
+    SpinState(Omni *_chassis) : FSMState<FSMState_e>(FSMState_e::SPIN), chassis_(_chassis) {}
 
     void enter() final
     {
@@ -24,14 +22,11 @@ public:
     void run() final
     {
         Speed_u ref;
-        ref.vx = std::fmax(chassis_->getSpeed().vx - ACC,
-                           std::fmin(chassis_->msg.vx,
-                                     chassis_->getSpeed().vx + ACC));
+        ref.vx = std::fmax(chassis_->getSpeed().vx - ACC, std::fmin(chassis_->msg.vx, chassis_->getSpeed().vx + ACC));
 
-        ref.vy = std::fmax(chassis_->getSpeed().vy - ACC,
-                           std::fmin(chassis_->msg.vy,
-                                     chassis_->getSpeed().vy + ACC));
-        ref.wz = getSpinVel(spinCnt_++);
+        ref.vy = std::fmax(chassis_->getSpeed().vy - ACC, std::fmin(chassis_->msg.vy, chassis_->getSpeed().vy + ACC));
+        // ref.wz = getSpinVel(spinCnt_++);
+        ref.wz = NORMAL_SPIN_SPEED;
         chassis_->ctrl(ref);
     }
 
