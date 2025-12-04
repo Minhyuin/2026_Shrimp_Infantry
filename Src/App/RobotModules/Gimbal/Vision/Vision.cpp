@@ -3,11 +3,14 @@
 
 using namespace GIMBAL;
 
-Vision::Vision() : TxPacket<VisionTxPacket>(500.f) { registerCallback(); }
+Vision::Vision() : TxPacket<VisionTxPacket>(1000.f) { registerCallback(); }
 
 void Vision::transmit(uint8_t *_buf, uint16_t _len)
 {
-    Usb::instance().send(_buf, _len);
+    if (Usb::instance().send(_buf, _len) == 0)
+        pcState = PCState_e::ONLINE;
+    else
+        pcState = PCState_e::OFFLINE;
 }
 
 void Vision::registerCallback()

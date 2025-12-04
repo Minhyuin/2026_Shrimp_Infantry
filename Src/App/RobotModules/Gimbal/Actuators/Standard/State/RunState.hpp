@@ -92,10 +92,9 @@ public:
     {
         if (gimbal_->msg.state == FSMState_e::STOP)
             return FSMState_e::STOP;
-        else if (gimbal_->msg.state == FSMState_e::RUN)
-            return FSMState_e::RUN;
-        // else if (gimbal_->msg.state == FSMState_e::AUTO)
-        //     return FSMState_e::AUTO;
+
+        if (gimbal_->msg.state == FSMState_e::AUTO && gimbal_->vision.data().control)
+            return FSMState_e::AUTO;
         else
             return FSMState_e::RUN;
     }
@@ -105,8 +104,8 @@ private:
 
     Pids_u pids_;
 
-    float imuYawMinAng_ = IMU_YAW_START_ANG;
-    float imuYawMaxAng_ = IMU_YAW_END_ANG;
+    // float imuYawMinAng_ = IMU_YAW_START_ANG;
+    // float imuYawMaxAng_ = IMU_YAW_END_ANG;
 
     float cmdImuPitchAng_;
     float cmdImuPitchAngWithOffset_;
@@ -114,8 +113,8 @@ private:
     float cmdImuYawAng_;
     float cmdImuYawAngWithOffset_;
 
-    float cmdMotorPitchAng_;
-    float cmdMotorYawAng_;
+    // float cmdMotorPitchAng_;
+    // float cmdMotorYawAng_;
 };
 
 } // namespace GIMBAL
