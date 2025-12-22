@@ -43,8 +43,7 @@ union Motors_u {
     PINYMOTOR::IMotor *_[4];
 };
 
-class ChassisCtrlRxPacket
-        : public COMM::RxPacket<COMM::ChassisCtrlPacketType, 1> {
+class ChassisCtrlRxPacket : public COMM::RxPacket<COMM::ChassisCtrlPacketType, 1> {
     friend class Omni;
     // TODO: slightly cumbersome like this or CRTP
     ChassisCtrlRxPacket() { registerCallback(); }
@@ -60,8 +59,8 @@ public:
 
     static constexpr float WHEELS_MOTOR_FREQ = 500.f;
 
-    static constexpr float MAX_VX_SPEED = 2.f;
-    static constexpr float MAX_VY_SPEED = 2.f;
+    static constexpr float MAX_VX_SPEED = 1.f;
+    static constexpr float MAX_VY_SPEED = 1.f;
     static constexpr float MAX_WZ_SPEED = 10.f;
 
     Omni();

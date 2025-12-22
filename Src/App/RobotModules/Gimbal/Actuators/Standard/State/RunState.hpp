@@ -10,10 +10,10 @@
 static volatile float pitchGimbalExpOffset = 0.f;
 static volatile float yawGimbalExpOffset = 0.f;
 
-static PositionalPid runPitchAngPID(80.f, 50.f, 0.001f, 0.001f, 1.f, 15.f, 0.f);
+static PositionalPid runPitchAngPID(50.f, 50.f, 0.001f, 0.001f, 1.f, 10.f, 0.f);
 static PositionalPid runPitchVelPID(0.7f, 0.f, 0.f, 0.001f, 0.f, 7.f, 0.f);
-static PositionalPid runYawAngPID(60.f, 30.f, 1.5f, 0.001f, 0.1f, 10.f, 0.f);
-static PositionalPid runYawVelPID(0.5f, 0.f, 0.f, 0.001f, 0.f, 2.23f, 0.f);
+static PositionalPid runYawAngPID(25.f, 30.f, 0.f, 0.001f, 0.1f, 10.f, 0.f);
+static PositionalPid runYawVelPID(0.3f, 0.f, 0.f, 0.001f, 0.f, 1.2f, 0.f);
 
 namespace GIMBAL {
 
