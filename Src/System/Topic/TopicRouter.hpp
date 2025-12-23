@@ -12,6 +12,4 @@ public:
     Topic<INS_SYS::INSData_s> insTopic{ "CompleteINSData" };
 
     Topic<INSEularMsg_s> gimbalEularTopic{ "GimbalEular" };
-
-    Topic<GimbalYawMsg_s> gimbalYawTopic{ "GimbalYaw" };
 };

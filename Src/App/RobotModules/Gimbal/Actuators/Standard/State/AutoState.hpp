@@ -7,11 +7,10 @@
 #include "MotorCommonMacros.hpp"
 #include "PidBasic.hpp"
 
-static PositionalPid autoPitchAngPID(50.f, 50.f, 0.001f, 0.001f, 1.f, 10.f, 0.f);
+static PositionalPid autoPitchAngPID(80.f, 50.f, 0.001f, 0.001f, 1.f, 15.f, 0.f);
 static PositionalPid autoPitchVelPID(0.7f, 0.f, 0.f, 0.001f, 0.f, 7.f, 0.f);
-static PositionalPid autoYawAngPID(25.f, 30.f, 0.f, 0.001f, 0.1f, 10.f, 0.f);
-static PositionalPid autoYawVelPID(0.3f, 0.f, 0.f, 0.001f, 0.f, 1.2f, 0.f);
-
+static PositionalPid autoYawAngPID(60.f, 30.f, 1.5f, 0.001f, 0.1f, 10.f, 0.f);
+static PositionalPid autoYawVelPID(0.5f, 0.f, 0.f, 0.001f, 0.f, 2.23f, 0.f);
 namespace GIMBAL {
 
 class AutoState : public FSMState<FSMState_e> {

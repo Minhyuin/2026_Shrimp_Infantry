@@ -5,21 +5,19 @@
 
 template <int rank> class RLS {
 public:
-    RLS(float _lamda)
+    RLS(float _lamda, Matrix<rank, 1> _estVector = Matrix<rank, 1>::zeros())
             : K_(Matrix<rank, 1>::zeros())
             , P_(Matrix<rank, rank>::eye() * 0.00001f)
             , inputVector_(Matrix<rank, 1>::zeros())
-            , estVector_(Matrix<rank, 1>::zeros())
+            , estVector_(_estVector)
             , lamda_(_lamda)
-
     {
     }
     void update(Matrix<rank, 1> _inputVector, float _outPut)
     {
         inputVector_ = _inputVector;
-        e_ = _outPut - (inputVector_.trans() * estVector_)[0][0];
-        K_ = (P_ * inputVector_) /
-             ((inputVector_.trans() * P_ * inputVector_)[0][0] + lamda_);
+        e_ = _outPut - (inputVector_.trans() * estVector_)(0, 0);
+        K_ = (P_ * inputVector_) / ((inputVector_.trans() * P_ * inputVector_)(0, 0) + lamda_);
         P_ = (P_ - K_ * inputVector_.trans() * P_) / lamda_;
         estVector_ += K_ * e_;
     }
