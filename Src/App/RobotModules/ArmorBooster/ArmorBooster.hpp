@@ -5,7 +5,7 @@
 #include "MsgImpl.hpp"
 
 namespace ARMORBOOSTER {
-enum class FSMState_e : uint8_t { OFF = 1, ON };
+enum class FSMState_e : uint8_t { OFF = 0, ON };
 }
 
 class ArmorBooster {

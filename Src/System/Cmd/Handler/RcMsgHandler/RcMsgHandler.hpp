@@ -8,8 +8,8 @@ class RcMsgHandler final : public Handler {
     static constexpr float INPUT_VX_MAX = 2.f;
     static constexpr float INPUT_VY_MAX = 2.f;
 
-    static constexpr float INPUT_PITCH_MAX = 0.1f;
-    static constexpr float INPUT_YAW_MAX = 0.1f;
+    static constexpr float INPUT_PITCH_MAX = 4.f;
+    static constexpr float INPUT_YAW_MAX = 6.f;
 
 public:
     RcMsgHandler(UART_HandleTypeDef *_huart, EventGroupHandle_t &_event);

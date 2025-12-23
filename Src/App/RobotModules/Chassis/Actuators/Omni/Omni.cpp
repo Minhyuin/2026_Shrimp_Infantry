@@ -23,19 +23,16 @@ constexpr float SQRT_2 = std::numbers::sqrt2_v<float>;
 
 void ChassisCtrlRxPacket::registerCallback()
 {
-    Can::instance().registerCallback(
-            &HCAN1, uid(), [this](const uint8_t *_rxBuf) {
-                xQueueSendFromISR(this->queue_, _rxBuf, nullptr);
-            });
-    LOG::info("ChassisCtrlRxPacket", " Receive cb registered, uId:0x%hx",
-              uid());
+    Can::instance().registerCallback(&HCAN1, uid(), [this](const uint8_t *_rxBuf) {
+        xQueueSendFromISR(this->queue_, _rxBuf, nullptr);
+    });
+    LOG::info("ChassisCtrlRxPacket", " Receive cb registered, uId:0x%hx", uid());
 }
 
 Omni::Omni()
 {
     // NOLINTBEGIN
-    insSub_ = new Subscriber<INS_SYS::INSData_s>(
-            4, &TopicRouter::instance().insTopic, &insData_);
+    insSub_ = new Subscriber<INS_SYS::INSData_s>(4, &TopicRouter::instance().insTopic, &insData_);
     // NOLINTEND
 
     for (uint8_t i = 1; i <= 4; i++) {
@@ -46,24 +43,18 @@ Omni::Omni()
             .offsetId = i,
             .txFreq = WHEELS_MOTOR_FREQ,
             .posPID = nullptr,
-            .velPID = new IncrementalPid(0.6f, 0.0035f, 0.f, 3.f, 0.f),
+            .velPID = new IncrementalPid(0.6f, 0.0035f, 0.f, 2.62f, 0.f),
             .isReverse = true,
         };
         motors_._[i - 1] = new DJIMOTOR::M3508("M3508", m3508Config);
-        motors_._[i - 1]->overrideReductionRatio(
-                DJIMOTOR::M3508::XROLL_GEARBOX_RR);
+        motors_._[i - 1]->overrideReductionRatio(DJIMOTOR::M3508::XROLL_GEARBOX_RR);
     }
 
-    this->stateFactory_.addState(FSMState_e::SPIN,
-                                 std::make_unique<SpinState>(this));
-    this->stateFactory_.addState(FSMState_e::TANK,
-                                 std::make_unique<TankState>(this));
-    this->stateFactory_.addState(FSMState_e::IDLE,
-                                 std::make_unique<IdleState>(this));
-    this->stateFactory_.addState(FSMState_e::STOP,
-                                 std::make_unique<StopState>(this));
-    this->stateFactory_.init(
-            this->stateFactory_.getNextState(FSMState_e::STOP));
+    this->stateFactory_.addState(FSMState_e::SPIN, std::make_unique<SpinState>(this));
+    this->stateFactory_.addState(FSMState_e::TANK, std::make_unique<TankState>(this));
+    this->stateFactory_.addState(FSMState_e::IDLE, std::make_unique<IdleState>(this));
+    this->stateFactory_.addState(FSMState_e::STOP, std::make_unique<StopState>(this));
+    this->stateFactory_.init(this->stateFactory_.getNextState(FSMState_e::STOP));
 
     if constexpr (APP_USE_POWERCTRL) {
         // TODO:
@@ -109,14 +100,9 @@ void Omni::update(void *_param)
 Speed_u Omni::forward(const WheelsSpeed_u &_wSpeed)
 {
     Speed_u speed;
-    speed.vx = W_CIRCUMFERENCE *
-               (_wSpeed.M_LF - _wSpeed.M_RF + _wSpeed.M_LB - _wSpeed.M_RB) *
-               (SQRT_2 / 4.f / 60.f);
-    speed.vy = W_CIRCUMFERENCE *
-               (-_wSpeed.M_LF - _wSpeed.M_RF + _wSpeed.M_LB + _wSpeed.M_RB) *
-               (SQRT_2 / 4.f / 60.f);
-    speed.wz = (W_DIAMETER / 2.f) *
-               (_wSpeed.M_RF + _wSpeed.M_LF + _wSpeed.M_LB + _wSpeed.M_RB) *
+    speed.vx = W_CIRCUMFERENCE * (_wSpeed.M_LF - _wSpeed.M_RF + _wSpeed.M_LB - _wSpeed.M_RB) * (SQRT_2 / 4.f / 60.f);
+    speed.vy = W_CIRCUMFERENCE * (-_wSpeed.M_LF - _wSpeed.M_RF + _wSpeed.M_LB + _wSpeed.M_RB) * (SQRT_2 / 4.f / 60.f);
+    speed.wz = (W_DIAMETER / 2.f) * (_wSpeed.M_RF + _wSpeed.M_LF + _wSpeed.M_LB + _wSpeed.M_RB) *
                (1.f / (4.f / CHASSIS_R * 30.f / F_PI));
     return speed;
 }
@@ -125,14 +111,10 @@ Speed_u Omni::forward(const WheelsSpeed_u &_wSpeed)
 WheelsSpeed_u Omni::reverse(const Speed_u &_speed)
 {
     WheelsSpeed_u refWheels;
-    refWheels.M_RF = (1.f / W_RADIUS) * (-_speed.vx - _speed.vy) / SQRT_2 +
-                     CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
-    refWheels.M_LF = (1.f / W_RADIUS) * (_speed.vx - _speed.vy) / SQRT_2 +
-                     CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
-    refWheels.M_LB = (1.f / W_RADIUS) * (_speed.vx + _speed.vy) / SQRT_2 +
-                     CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
-    refWheels.M_RB = (1.f / W_RADIUS) * (-_speed.vx + _speed.vy) / SQRT_2 +
-                     CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
+    refWheels.M_RF = (1.f / W_RADIUS) * (-_speed.vx - _speed.vy) / SQRT_2 + CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
+    refWheels.M_LF = (1.f / W_RADIUS) * (_speed.vx - _speed.vy) / SQRT_2 + CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
+    refWheels.M_LB = (1.f / W_RADIUS) * (_speed.vx + _speed.vy) / SQRT_2 + CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
+    refWheels.M_RB = (1.f / W_RADIUS) * (-_speed.vx + _speed.vy) / SQRT_2 + CHASSIS_R / (W_DIAMETER / 2.f) * _speed.wz;
     return refWheels;
 }
 
@@ -165,7 +147,4 @@ void Omni::loadDeltaYaw()
     sinYaw_ = arm_sin_f32(deltaYaw);
 };
 
-bool Omni::isGimbalReset() const
-{
-    return chassisCtrlRxPacket_.data().gimbalReset;
-}
+bool Omni::isGimbalReset() const { return chassisCtrlRxPacket_.data().gimbalReset; }
