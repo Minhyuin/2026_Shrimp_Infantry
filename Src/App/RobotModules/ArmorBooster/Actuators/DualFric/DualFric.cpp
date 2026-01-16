@@ -40,10 +40,8 @@ DualFric::DualFric()
     };
     motors_.fricR = new DMMOTOR::DM3519("DM3519", fricRConfig);
 
-    this->stateFactory_.addState(FSMState_e::ON,
-                                 std::make_unique<OnState>(this));
-    this->stateFactory_.addState(FSMState_e::OFF,
-                                 std::make_unique<OffState>(this));
+    this->stateFactory_.addState(FSMState_e::ON, std::make_unique<OnState>(this));
+    this->stateFactory_.addState(FSMState_e::OFF, std::make_unique<OffState>(this));
     this->stateFactory_.init(this->stateFactory_.getNextState(FSMState_e::OFF));
 }
 
@@ -63,8 +61,7 @@ void DualFric::enter()
 
 void DualFric::update(void *_param)
 {
-    if (xQueueReceive((((MsgBus_s *)_param)->armorBoosterQueue), &msg, 0) ==
-        pdTRUE) {
+    if (xQueueReceive((((MsgBus_s *)_param)->armorBoosterQueue), &msg, 0) == pdTRUE) {
     };
 
     // update state
@@ -80,15 +77,14 @@ void DualFric::ctrl(float _vel)
 
 void DualFric::on()
 {
-    float constTarget = SLOW_FRIC_RATE;
+    float constTarget = FAST_FRIC_RATE;
     SMOOTH::slopeFollowing(&constTarget, &targetVel_, 1.f);
     ctrl(targetVel_);
 }
 
 void DualFric::off()
 {
-    if (std::fabs(motors_.fricL->vel() + motors_.fricR->vel()) <
-        FRIC_STOP_THRESHOLD) {
+    if (std::fabs(motors_.fricL->vel() + motors_.fricR->vel()) < FRIC_STOP_THRESHOLD) {
         stop();
     } else {
         float constZero = 0;
