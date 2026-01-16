@@ -18,14 +18,13 @@ class AutoState : public FSMState<FSMState_e> {
         PID *_[1];
     };
 
-    static constexpr float DIAL_VEL_18HZ =
-            18.f / static_cast<float>(Dial::BULLET_NUM_ROUND) * 2.f * PI;
-    static constexpr float DIAL_VEL_10HZ =
-            10.f / static_cast<float>(Dial::BULLET_NUM_ROUND) * 2.f * PI;
+    static constexpr float getDialVel(float _rate)
+    {
+        return _rate / static_cast<float>(Dial::BULLET_NUM_ROUND) * 2.f * PI;
+    }
 
 public:
-    AutoState(Dial *_armorLoader)
-            : FSMState<FSMState_e>(FSMState_e::AUTO), loader_(_armorLoader)
+    AutoState(Dial *_armorLoader) : FSMState<FSMState_e>(FSMState_e::AUTO), loader_(_armorLoader)
     {
         pids_.dialVelPid = &autoDialVelPID;
     }
@@ -39,7 +38,7 @@ public:
     void run() final
     {
         if (loader_->msg.fire)
-            loader_->ctrl(pids_.dialVelPid, DIAL_VEL_10HZ);
+            loader_->ctrl(pids_.dialVelPid, getDialVel(3.5f));
         else
             loader_->ctrl(pids_.dialVelPid, 0.f);
     }
@@ -58,12 +57,14 @@ public:
     {
         if (loader_->msg.state == FSMState_e::STOP)
             return FSMState_e::STOP;
-        else if (loader_->msg.state == FSMState_e::AUTO)
-            return FSMState_e::AUTO;
-        else if (loader_->msg.state == FSMState_e::SINGLE)
-            return FSMState_e::SINGLE;
-        else
-            return FSMState_e::STOP;
+        else {
+            if (loader_->isBlock())
+                return FSMState_e::BLOCK;
+            else if (loader_->msg.state == FSMState_e::SINGLE)
+                return FSMState_e::SINGLE;
+            else
+                return FSMState_e::AUTO;
+        }
     }
 
 private:

@@ -43,7 +43,7 @@ private:
 
     FILTER::IIR3 velFltr_[2];
 
-    float targetVel_ = SLOW_FRIC_RATE;
+    float targetVel_ = 0;
 };
 
 }; // namespace ARMORBOOSTER
